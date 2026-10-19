@@ -1,0 +1,1423 @@
+{
+  "as_of": "2026-10-10",
+  "source": "ARTICLE-RULES.md",
+  "count": 236,
+  "articles": [
+    {
+      "title": "8 Ways to Reduce Outside Counsel Costs Without Losing Quality",
+      "slug": "reduce-outside-counsel-costs",
+      "url": "https://baslasolutions.com/insights/reduce-outside-counsel-costs/",
+      "status": "published"
+    },
+    {
+      "title": "Alternative Fee Arrangements: A Legal Operations Guide",
+      "slug": "alternative-fee-arrangements",
+      "url": "https://baslasolutions.com/insights/alternative-fee-arrangements/",
+      "status": "published"
+    },
+    {
+      "title": "Building a Legal Operations Maturity Model",
+      "slug": "legal-ops-maturity-model",
+      "url": "https://baslasolutions.com/insights/legal-ops-maturity-model/",
+      "status": "published"
+    },
+    {
+      "title": "Building for Scale: The Power of Conditional UI Architecture",
+      "slug": "conditional-ui-architecture-building-for-scale",
+      "url": "https://baslasolutions.com/insights/conditional-ui-architecture-building-for-scale/",
+      "status": "published"
+    },
+    {
+      "title": "Building Legal Service Request Intake: Delivery Guide",
+      "slug": "legal-service-request-intake",
+      "url": "https://baslasolutions.com/insights/legal-service-request-intake/",
+      "status": "published"
+    },
+    {
+      "title": "CLM Testing: Proving Clause and Approval Logic",
+      "slug": "clm-testing-clause-approval-logic",
+      "url": "https://baslasolutions.com/insights/clm-testing-clause-approval-logic/",
+      "status": "published"
+    },
+    {
+      "title": "Contract Intake Design Across Regions and Languages",
+      "slug": "contract-intake-regions-languages",
+      "url": "https://baslasolutions.com/insights/contract-intake-regions-languages/",
+      "status": "published"
+    },
+    {
+      "title": "Defect Triage During Hypercare: How It Works",
+      "slug": "defect-triage-hypercare",
+      "url": "https://baslasolutions.com/insights/defect-triage-hypercare/",
+      "status": "published"
+    },
+    {
+      "title": "DocuSign API Integration Guide for Developers",
+      "slug": "docusign-api",
+      "url": "https://baslasolutions.com/insights/docusign-api/",
+      "status": "published"
+    },
+    {
+      "title": "DocuSign CLM Features: What Is Useful in Practice",
+      "slug": "docusign-clm-features",
+      "url": "https://baslasolutions.com/insights/docusign-clm-features/",
+      "status": "published"
+    },
+    {
+      "title": "DocuSign Envelope Best Practices: A Reference",
+      "slug": "docusign-envelope",
+      "url": "https://baslasolutions.com/insights/docusign-envelope/",
+      "status": "published"
+    },
+    {
+      "title": "DocuSign HR Onboarding: A Practical Guide",
+      "slug": "docusign-hr-onboarding",
+      "url": "https://baslasolutions.com/insights/docusign-hr-onboarding/",
+      "status": "published"
+    },
+    {
+      "title": "DocuSign Implementation Guide for Legal Teams",
+      "slug": "docusign-implementation",
+      "url": "https://baslasolutions.com/insights/docusign-implementation/",
+      "status": "published"
+    },
+    {
+      "title": "DocuSign Not Working? Fixes for Sends and Signers",
+      "slug": "docusign-not-working",
+      "url": "https://baslasolutions.com/insights/docusign-not-working/",
+      "status": "published"
+    },
+    {
+      "title": "DocuSign Pricing Plans Compared for 2026",
+      "slug": "docusign-pricing",
+      "url": "https://baslasolutions.com/insights/docusign-pricing/",
+      "status": "published"
+    },
+    {
+      "title": "DocuSign Salesforce Integration: Setup, Errors, Fixes",
+      "slug": "docusign-salesforce-integration",
+      "url": "https://baslasolutions.com/insights/docusign-salesforce-integration/",
+      "status": "published"
+    },
+    {
+      "title": "DocuSign Security and Compliance Explained",
+      "slug": "docusign-security-compliance",
+      "url": "https://baslasolutions.com/insights/docusign-security-compliance/",
+      "status": "published"
+    },
+    {
+      "title": "DocuSign vs Adobe Sign: Which Is Right for You?",
+      "slug": "docusign-vs-adobe-sign",
+      "url": "https://baslasolutions.com/insights/docusign-vs-adobe-sign/",
+      "status": "published"
+    },
+    {
+      "title": "DocuSign Workflow Automation: PowerForms and Routing",
+      "slug": "docusign-workflow-automation",
+      "url": "https://baslasolutions.com/insights/docusign-workflow-automation/",
+      "status": "published"
+    },
+    {
+      "title": "eBilling Accrual Configuration",
+      "slug": "ebilling-accrual-configuration",
+      "url": "https://baslasolutions.com/insights/ebilling-accrual-configuration/",
+      "status": "published"
+    },
+    {
+      "title": "ELM Implementation Roadmap for Legal Teams",
+      "slug": "elm-implementation-roadmap",
+      "url": "https://baslasolutions.com/insights/elm-implementation-roadmap/",
+      "status": "published"
+    },
+    {
+      "title": "Enterprise Legal Management: An Implementation Guide",
+      "slug": "enterprise-legal-management",
+      "url": "https://baslasolutions.com/insights/enterprise-legal-management/",
+      "status": "published"
+    },
+    {
+      "title": "How to Build a Legal Tech Stack That Connects",
+      "slug": "legal-tech-stack",
+      "url": "https://baslasolutions.com/insights/legal-tech-stack/",
+      "status": "published"
+    },
+    {
+      "title": "How to Design a Legal Intake Process That Gets Used",
+      "slug": "legal-intake-process",
+      "url": "https://baslasolutions.com/insights/legal-intake-process/",
+      "status": "published"
+    },
+    {
+      "title": "How to Select an ELM Software Vendor",
+      "slug": "elm-software-vendor",
+      "url": "https://baslasolutions.com/insights/elm-software-vendor/",
+      "status": "published"
+    },
+    {
+      "title": "iManage to NetDocuments Migration: What It Involves",
+      "slug": "imanage-to-netdocuments-migration",
+      "url": "https://baslasolutions.com/insights/imanage-to-netdocuments-migration/",
+      "status": "published"
+    },
+    {
+      "title": "Intake First or Matters First? Rollout Sequencing",
+      "slug": "legal-ops-rollout-sequencing",
+      "url": "https://baslasolutions.com/insights/legal-ops-rollout-sequencing/",
+      "status": "published"
+    },
+    {
+      "title": "Integrating ELM With Finance and ERP Systems",
+      "slug": "elm-finance-integration",
+      "url": "https://baslasolutions.com/insights/elm-finance-integration/",
+      "status": "published"
+    },
+    {
+      "title": "LEDES Billing Format Explained",
+      "slug": "ledes-billing-format-explained",
+      "url": "https://baslasolutions.com/insights/ledes-billing-format-explained/",
+      "status": "published"
+    },
+    {
+      "title": "Legacy Contract Migration: Data Preparation",
+      "slug": "legacy-contract-migration-data-preparation",
+      "url": "https://baslasolutions.com/insights/legacy-contract-migration-data-preparation/",
+      "status": "published"
+    },
+    {
+      "title": "Legal Analytics Software: What Dashboards Should Track",
+      "slug": "legal-analytics-software",
+      "url": "https://baslasolutions.com/insights/legal-analytics-software/",
+      "status": "published"
+    },
+    {
+      "title": "Legal Department Benchmarking: Compare Against Peers",
+      "slug": "legal-department-benchmarking",
+      "url": "https://baslasolutions.com/insights/legal-department-benchmarking/",
+      "status": "published"
+    },
+    {
+      "title": "Legal Department KPIs You Should Be Tracking",
+      "slug": "legal-department-kpis",
+      "url": "https://baslasolutions.com/insights/legal-department-kpis/",
+      "status": "published"
+    },
+    {
+      "title": "Legal E-Billing Software: A Complete Guide",
+      "slug": "legal-ebilling-software",
+      "url": "https://baslasolutions.com/insights/legal-ebilling-software/",
+      "status": "published"
+    },
+    {
+      "title": "Legal Matter Management: What Good Looks Like",
+      "slug": "legal-matter-management",
+      "url": "https://baslasolutions.com/insights/legal-matter-management/",
+      "status": "published"
+    },
+    {
+      "title": "Legal Service Request vs Legal Intake: The Difference",
+      "slug": "legal-service-request-vs-legal-intake",
+      "url": "https://baslasolutions.com/insights/legal-service-request-vs-legal-intake/",
+      "status": "published"
+    },
+    {
+      "title": "Legal Vendor Management Best Practices",
+      "slug": "legal-vendor-management",
+      "url": "https://baslasolutions.com/insights/legal-vendor-management/",
+      "status": "published"
+    },
+    {
+      "title": "Matter Management Implementation: Beyond the Demo",
+      "slug": "matter-management-implementation",
+      "url": "https://baslasolutions.com/insights/matter-management-implementation/",
+      "status": "published"
+    },
+    {
+      "title": "NetDocuments Implementation: What a Rollout Involves",
+      "slug": "netdocuments-implementation",
+      "url": "https://baslasolutions.com/insights/netdocuments-implementation/",
+      "status": "published"
+    },
+    {
+      "title": "NetDocuments Repository vs Cabinet: Why Structure Matters",
+      "slug": "netdocuments-repository-vs-cabinet",
+      "url": "https://baslasolutions.com/insights/netdocuments-repository-vs-cabinet/",
+      "status": "published"
+    },
+    {
+      "title": "Onboarding Law Firms to eBilling Without a Revolt",
+      "slug": "onboarding-law-firms-ebilling",
+      "url": "https://baslasolutions.com/insights/onboarding-law-firms-ebilling/",
+      "status": "published"
+    },
+    {
+      "title": "Onit eBilling Implementation: A Delivery Guide",
+      "slug": "onit-ebilling-implementation",
+      "url": "https://baslasolutions.com/insights/onit-ebilling-implementation/",
+      "status": "published"
+    },
+    {
+      "title": "Outside Counsel Billing Guidelines: From Document to Rules",
+      "slug": "outside-counsel-billing-guidelines",
+      "url": "https://baslasolutions.com/insights/outside-counsel-billing-guidelines/",
+      "status": "published"
+    },
+    {
+      "title": "Outside Counsel Onboarding: Running the Workstream",
+      "slug": "outside-counsel-onboarding",
+      "url": "https://baslasolutions.com/insights/outside-counsel-onboarding/",
+      "status": "published"
+    },
+    {
+      "title": "Release Management on Configured Legal Platforms",
+      "slug": "release-management-legal-platforms",
+      "url": "https://baslasolutions.com/insights/release-management-legal-platforms/",
+      "status": "published"
+    },
+    {
+      "title": "Sandbox to Production: Deployment Testing",
+      "slug": "sandbox-to-production-deployment-testing",
+      "url": "https://baslasolutions.com/insights/sandbox-to-production-deployment-testing/",
+      "status": "published"
+    },
+    {
+      "title": "Taming Post-Launch Chaos with Centralized Triage Architecture",
+      "slug": "taming-post-launch-chaos-centralized-triage",
+      "url": "https://baslasolutions.com/insights/taming-post-launch-chaos-centralized-triage/",
+      "status": "published"
+    },
+    {
+      "title": "The 8 Stages of the Contract Lifecycle Explained",
+      "slug": "contract-lifecycle-stages",
+      "url": "https://baslasolutions.com/insights/contract-lifecycle-stages/",
+      "status": "published"
+    },
+    {
+      "title": "The Hidden Dangers of Packaging Enterprise Workflows for Production",
+      "slug": "hidden-dangers-packaging-workflows-for-production",
+      "url": "https://baslasolutions.com/insights/hidden-dangers-packaging-workflows-for-production/",
+      "status": "published"
+    },
+    {
+      "title": "The Invisible Cost of Rushing Legacy Data Migrations",
+      "slug": "invisible-cost-of-rushing-legacy-data-migrations",
+      "url": "https://baslasolutions.com/insights/invisible-cost-of-rushing-legacy-data-migrations/",
+      "status": "published"
+    },
+    {
+      "title": "What an Onit ELM Implementation Actually Involves",
+      "slug": "what-an-onit-elm-implementation-actually-involves",
+      "url": "https://baslasolutions.com/insights/what-an-onit-elm-implementation-actually-involves/",
+      "status": "published"
+    },
+    {
+      "title": "What Is a Legal Front Door? Why Adoption Fails",
+      "slug": "legal-front-door",
+      "url": "https://baslasolutions.com/insights/legal-front-door/",
+      "status": "published"
+    },
+    {
+      "title": "What Is a Legal Service Request (LSR)?",
+      "slug": "legal-service-request",
+      "url": "https://baslasolutions.com/insights/legal-service-request/",
+      "status": "published"
+    },
+    {
+      "title": "What Is Contract Lifecycle Management (CLM)?",
+      "slug": "contract-lifecycle-management",
+      "url": "https://baslasolutions.com/insights/contract-lifecycle-management/",
+      "status": "published"
+    },
+    {
+      "title": "What Is CounselGO? Onit’s Outside Counsel Portal",
+      "slug": "onit-counselgo",
+      "url": "https://baslasolutions.com/insights/onit-counselgo/",
+      "status": "published"
+    },
+    {
+      "title": "What Is Docusign and How Does It Work?",
+      "slug": "what-is-docusign",
+      "url": "https://baslasolutions.com/insights/what-is-docusign/",
+      "status": "published"
+    },
+    {
+      "title": "What is Onit Apptitude?",
+      "slug": "onit-apptitude",
+      "url": "https://baslasolutions.com/insights/onit-apptitude/",
+      "status": "published"
+    },
+    {
+      "title": "What Is Onit Unity? The Next-Generation ELM Platform",
+      "slug": "onit-unity",
+      "url": "https://baslasolutions.com/insights/onit-unity/",
+      "status": "published"
+    },
+    {
+      "title": "What Is SimpleLegal? Onit’s Mid-Market ELM Platform",
+      "slug": "simplelegal",
+      "url": "https://baslasolutions.com/insights/simplelegal/",
+      "status": "published"
+    },
+    {
+      "title": "Why Basic Automation Fails Without Advanced Conditional Logic",
+      "slug": "why-basic-automation-fails-without-conditional-logic",
+      "url": "https://baslasolutions.com/insights/why-basic-automation-fails-without-conditional-logic/",
+      "status": "published"
+    },
+    {
+      "title": "Why Basic Email Automation Alone Isn’t Enough for Enterprise Platforms",
+      "slug": "beyond-basic-email-automation-enterprise-platforms",
+      "url": "https://baslasolutions.com/insights/beyond-basic-email-automation-enterprise-platforms/",
+      "status": "published"
+    },
+    {
+      "title": "Why Code Without Documentation is a Ticking Time Bomb",
+      "slug": "code-without-documentation-technical-debt",
+      "url": "https://baslasolutions.com/insights/code-without-documentation-technical-debt/",
+      "status": "published"
+    },
+    {
+      "title": "Why Messy Legacy Data Can Ruin a Perfect Platform Build",
+      "slug": "messy-legacy-data-ruins-platform-build",
+      "url": "https://baslasolutions.com/insights/messy-legacy-data-ruins-platform-build/",
+      "status": "published"
+    },
+    {
+      "title": "Why Skipping Role-Based Security Testing Leads to Chaotic Go-Lives",
+      "slug": "role-based-security-testing-go-live",
+      "url": "https://baslasolutions.com/insights/role-based-security-testing-go-live/",
+      "status": "published"
+    },
+    {
+      "title": "Why Software Configuration Alone Isn’t Enough to Prevent Launch Chaos",
+      "slug": "configuration-alone-wont-prevent-launch-chaos",
+      "url": "https://baslasolutions.com/insights/configuration-alone-wont-prevent-launch-chaos/",
+      "status": "published"
+    },
+    {
+      "title": "Why Software Launches Fail Without a Dedicated Hypercare Triage Desk",
+      "slug": "why-launches-fail-without-hypercare-triage",
+      "url": "https://baslasolutions.com/insights/why-launches-fail-without-hypercare-triage/",
+      "status": "published"
+    },
+    {
+      "title": "Why Standard Software Documentation Alone Isn’t Enough for Long-Term Adoption",
+      "slug": "standard-documentation-not-enough-for-adoption",
+      "url": "https://baslasolutions.com/insights/standard-documentation-not-enough-for-adoption/",
+      "status": "published"
+    },
+    {
+      "title": "7 Ways to Reduce Legal Turnaround Time on Requests",
+      "slug": "reduce-legal-turnaround-time",
+      "url": "https://baslasolutions.com/insights/reduce-legal-turnaround-time/",
+      "status": "queued"
+    },
+    {
+      "title": "CLM Migration Guide: Migrating to a New CLM System Step by Step",
+      "slug": "clm-migration",
+      "url": "https://baslasolutions.com/insights/clm-migration/",
+      "status": "queued"
+    },
+    {
+      "title": "Common CLM Adoption Challenges (and How to Solve Them)",
+      "slug": "clm-adoption-challenges",
+      "url": "https://baslasolutions.com/insights/clm-adoption-challenges/",
+      "status": "queued"
+    },
+    {
+      "title": "Contract Compliance Software: Monitoring Strategies",
+      "slug": "contract-compliance-software",
+      "url": "https://baslasolutions.com/insights/contract-compliance-software/",
+      "status": "queued"
+    },
+    {
+      "title": "Contract Playbook: How to Build One for Negotiation",
+      "slug": "contract-playbook",
+      "url": "https://baslasolutions.com/insights/contract-playbook/",
+      "status": "queued"
+    },
+    {
+      "title": "Designing an Effective Contract Approval Workflow",
+      "slug": "contract-approval-workflow",
+      "url": "https://baslasolutions.com/insights/contract-approval-workflow/",
+      "status": "queued"
+    },
+    {
+      "title": "How to Automate Legal Intake Workflows",
+      "slug": "automate-legal-intake",
+      "url": "https://baslasolutions.com/insights/automate-legal-intake/",
+      "status": "queued"
+    },
+    {
+      "title": "How to Build a Legal Request Portal for Your Company",
+      "slug": "legal-request-portal",
+      "url": "https://baslasolutions.com/insights/legal-request-portal/",
+      "status": "queued"
+    },
+    {
+      "title": "How to Design a NetDocuments Repository Cabinet Structure",
+      "slug": "netdocuments-cabinet-structure",
+      "url": "https://baslasolutions.com/insights/netdocuments-cabinet-structure/",
+      "status": "queued"
+    },
+    {
+      "title": "Legal Intake Form Best Practices for Enterprises",
+      "slug": "legal-intake-form-best-practices",
+      "url": "https://baslasolutions.com/insights/legal-intake-form-best-practices/",
+      "status": "queued"
+    },
+    {
+      "title": "Legal Intake KPIs: The Service Request Metrics to Track",
+      "slug": "legal-intake-kpis",
+      "url": "https://baslasolutions.com/insights/legal-intake-kpis/",
+      "status": "queued"
+    },
+    {
+      "title": "Legal Request Form Template: What Most Templates Get Wrong",
+      "slug": "legal-request-form-template",
+      "url": "https://baslasolutions.com/insights/legal-request-form-template/",
+      "status": "queued"
+    },
+    {
+      "title": "Legal Request Management Best Practices for In-House Teams",
+      "slug": "legal-request-management",
+      "url": "https://baslasolutions.com/insights/legal-request-management/",
+      "status": "queued"
+    },
+    {
+      "title": "Legal Request Prioritization: How to Use a Risk Matrix",
+      "slug": "legal-request-prioritization",
+      "url": "https://baslasolutions.com/insights/legal-request-prioritization/",
+      "status": "queued"
+    },
+    {
+      "title": "Legal Request Triage: How In-House Teams Prioritize Requests",
+      "slug": "legal-request-triage",
+      "url": "https://baslasolutions.com/insights/legal-request-triage/",
+      "status": "queued"
+    },
+    {
+      "title": "Legal Service Request Software: A Buyer’s Guide",
+      "slug": "legal-service-request-software",
+      "url": "https://baslasolutions.com/insights/legal-service-request-software/",
+      "status": "queued"
+    },
+    {
+      "title": "Legal Ticketing Systems: Where LSR Tools Fit in Legal Ops",
+      "slug": "legal-ticketing-system",
+      "url": "https://baslasolutions.com/insights/legal-ticketing-system/",
+      "status": "queued"
+    },
+    {
+      "title": "Legal Workflow Automation: A Step-by-Step Implementation Guide",
+      "slug": "legal-workflow-automation",
+      "url": "https://baslasolutions.com/insights/legal-workflow-automation/",
+      "status": "queued"
+    },
+    {
+      "title": "NetDocuments Architecture Explained: Cabinets and Storage",
+      "slug": "netdocuments-architecture",
+      "url": "https://baslasolutions.com/insights/netdocuments-architecture/",
+      "status": "queued"
+    },
+    {
+      "title": "NetDocuments CollabSpaces: Collaborate Without Opening the DMS",
+      "slug": "netdocuments-collabspaces",
+      "url": "https://baslasolutions.com/insights/netdocuments-collabspaces/",
+      "status": "queued"
+    },
+    {
+      "title": "NetDocuments Confidential Document Security for HR and Legal",
+      "slug": "netdocuments-confidential-documents",
+      "url": "https://baslasolutions.com/insights/netdocuments-confidential-documents/",
+      "status": "queued"
+    },
+    {
+      "title": "NetDocuments Document Profiling Without Slowing Users Down",
+      "slug": "netdocuments-document-profiling",
+      "url": "https://baslasolutions.com/insights/netdocuments-document-profiling/",
+      "status": "queued"
+    },
+    {
+      "title": "NetDocuments Document Types Best Practices: Avoid Overload",
+      "slug": "netdocuments-document-types",
+      "url": "https://baslasolutions.com/insights/netdocuments-document-types/",
+      "status": "queued"
+    },
+    {
+      "title": "NetDocuments Dynamic Metadata Fields: How They Work",
+      "slug": "netdocuments-dynamic-attributes",
+      "url": "https://baslasolutions.com/insights/netdocuments-dynamic-attributes/",
+      "status": "queued"
+    },
+    {
+      "title": "NetDocuments Editable vs Archival Cabinets Explained",
+      "slug": "netdocuments-editable-vs-archival-cabinets",
+      "url": "https://baslasolutions.com/insights/netdocuments-editable-vs-archival-cabinets/",
+      "status": "queued"
+    },
+    {
+      "title": "NetDocuments Folders, Filters, and Saved Searches Compared",
+      "slug": "netdocuments-folders-filters-saved-searches",
+      "url": "https://baslasolutions.com/insights/netdocuments-folders-filters-saved-searches/",
+      "status": "queued"
+    },
+    {
+      "title": "NetDocuments Parent-Child Lookups: Cascading Metadata",
+      "slug": "netdocuments-parent-child-lookup",
+      "url": "https://baslasolutions.com/insights/netdocuments-parent-child-lookup/",
+      "status": "queued"
+    },
+    {
+      "title": "NetDocuments Profile Attributes: A Schema That Scales",
+      "slug": "netdocuments-profile-attributes",
+      "url": "https://baslasolutions.com/insights/netdocuments-profile-attributes/",
+      "status": "queued"
+    },
+    {
+      "title": "NetDocuments Security Permissions: PBS and Absolute Access",
+      "slug": "netdocuments-security-permissions",
+      "url": "https://baslasolutions.com/insights/netdocuments-security-permissions/",
+      "status": "queued"
+    },
+    {
+      "title": "NetDocuments Standard vs Custom Metadata Fields Explained",
+      "slug": "netdocuments-metadata-fields",
+      "url": "https://baslasolutions.com/insights/netdocuments-metadata-fields/",
+      "status": "queued"
+    },
+    {
+      "title": "NetDocuments Workspace Template Saved Searches: Metadata at Work",
+      "slug": "netdocuments-saved-searches",
+      "url": "https://baslasolutions.com/insights/netdocuments-saved-searches/",
+      "status": "queued"
+    },
+    {
+      "title": "NetDocuments Workspaces: Built on One Primary Attribute",
+      "slug": "netdocuments-workspaces",
+      "url": "https://baslasolutions.com/insights/netdocuments-workspaces/",
+      "status": "queued"
+    },
+    {
+      "title": "Self-Service Legal Portals: What Actually Drives Adoption",
+      "slug": "self-service-legal-portal",
+      "url": "https://baslasolutions.com/insights/self-service-legal-portal/",
+      "status": "queued"
+    },
+    {
+      "title": "Docusign CLM Approval Workflows: A Practical Guide",
+      "slug": "docusign-clm-approval-workflows",
+      "url": "https://baslasolutions.com/insights/docusign-clm-approval-workflows/",
+      "status": "queued"
+    },
+    {
+      "title": "Docusign CLM Conditional Clauses: How to Build Them",
+      "slug": "docusign-clm-conditional-clauses",
+      "url": "https://baslasolutions.com/insights/docusign-clm-conditional-clauses/",
+      "status": "queued"
+    },
+    {
+      "title": "Docusign CLM Document Attributes: A Setup Guide",
+      "slug": "docusign-clm-document-attributes",
+      "url": "https://baslasolutions.com/insights/docusign-clm-document-attributes/",
+      "status": "queued"
+    },
+    {
+      "title": "Docusign CLM Document Generation: Templates and Merge Tags",
+      "slug": "docusign-clm-document-generation",
+      "url": "https://baslasolutions.com/insights/docusign-clm-document-generation/",
+      "status": "queued"
+    },
+    {
+      "title": "Docusign CLM Folder Structure: Architecture and Taxonomy",
+      "slug": "docusign-clm-folder-architecture",
+      "url": "https://baslasolutions.com/insights/docusign-clm-folder-architecture/",
+      "status": "queued"
+    },
+    {
+      "title": "Docusign CLM Post-Signature Automation Explained",
+      "slug": "docusign-clm-post-signature-automation",
+      "url": "https://baslasolutions.com/insights/docusign-clm-post-signature-automation/",
+      "status": "queued"
+    },
+    {
+      "title": "Docusign CLM Sales Intake Workflow: How to Build It",
+      "slug": "docusign-clm-sales-intake",
+      "url": "https://baslasolutions.com/insights/docusign-clm-sales-intake/",
+      "status": "queued"
+    },
+    {
+      "title": "Docusign CLM Sub-Workflows: Design and Reuse Guide",
+      "slug": "docusign-clm-sub-workflows",
+      "url": "https://baslasolutions.com/insights/docusign-clm-sub-workflows/",
+      "status": "queued"
+    },
+    {
+      "title": "Docusign CLM User Groups and Task Groups Explained",
+      "slug": "docusign-clm-user-groups-task-groups",
+      "url": "https://baslasolutions.com/insights/docusign-clm-user-groups-task-groups/",
+      "status": "queued"
+    },
+    {
+      "title": "Docusign CLM Version Control and Redlines Explained",
+      "slug": "docusign-clm-version-control",
+      "url": "https://baslasolutions.com/insights/docusign-clm-version-control/",
+      "status": "queued"
+    },
+    {
+      "title": "NetDocuments Governance Framework: Roles and Controls",
+      "slug": "netdocuments-governance-framework",
+      "url": "https://baslasolutions.com/insights/netdocuments-governance-framework/",
+      "status": "queued"
+    },
+    {
+      "title": "NetDocuments ndOffice ndMail Integration: Setup and Rollout",
+      "slug": "ndoffice-ndmail-integration",
+      "url": "https://baslasolutions.com/insights/ndoffice-ndmail-integration/",
+      "status": "queued"
+    },
+    {
+      "title": "Legal Invoice Dispute Workflow: Adjust, Reject, Resolve",
+      "slug": "legal-invoice-disputes",
+      "url": "https://baslasolutions.com/insights/legal-invoice-disputes/",
+      "status": "queued"
+    },
+    {
+      "title": "Legal Invoice Approval Workflow: Tiers and Escalation",
+      "slug": "legal-invoice-approval-workflow",
+      "url": "https://baslasolutions.com/insights/legal-invoice-approval-workflow/",
+      "status": "queued"
+    },
+    {
+      "title": "Onit E-Billing Vendor Setup: Portals, Access, and Rates",
+      "slug": "onit-ebilling-vendor",
+      "url": "https://baslasolutions.com/insights/onit-ebilling-vendor/",
+      "status": "queued"
+    },
+    {
+      "title": "Timekeeper Rate Approval in E-Billing: A Practical Guide",
+      "slug": "timekeeper-rate-approval",
+      "url": "https://baslasolutions.com/insights/timekeeper-rate-approval/",
+      "status": "queued"
+    },
+    {
+      "title": "E-Billing Implementation Timeline: Phases and Durations",
+      "slug": "ebilling-implementation-timeline",
+      "url": "https://baslasolutions.com/insights/ebilling-implementation-timeline/",
+      "status": "queued"
+    },
+    {
+      "title": "What to Include in Outside Counsel Guidelines",
+      "slug": "outside-counsel-guidelines",
+      "url": "https://baslasolutions.com/insights/outside-counsel-guidelines/",
+      "status": "queued"
+    },
+    {
+      "title": "LEDES Invoice Validation: Rules That Catch Bad Invoices",
+      "slug": "ledes-invoice-validation",
+      "url": "https://baslasolutions.com/insights/ledes-invoice-validation/",
+      "status": "queued"
+    },
+    {
+      "title": "Docusign CLM Salesforce Integration: Keeping Data in Sync",
+      "slug": "docusign-clm-salesforce-integration",
+      "url": "https://baslasolutions.com/insights/docusign-clm-salesforce-integration/",
+      "status": "queued"
+    },
+    {
+      "title": "Docusign CLM Deployment: Moving a Build From UAT to Production",
+      "slug": "docusign-clm-deployment",
+      "url": "https://baslasolutions.com/insights/docusign-clm-deployment/",
+      "status": "queued"
+    },
+    {
+      "title": "Docusign CLM Obligation Management and Party Records Explained",
+      "slug": "docusign-clm-obligation-management",
+      "url": "https://baslasolutions.com/insights/docusign-clm-obligation-management/",
+      "status": "queued"
+    },
+    {
+      "title": "Docusign CLM Smart Rules: How They Work and When to Use Them",
+      "slug": "docusign-clm-smart-rules",
+      "url": "https://baslasolutions.com/insights/docusign-clm-smart-rules/",
+      "status": "queued"
+    },
+    {
+      "title": "Docusign CLM Dashboards and Reports: A Practical Guide",
+      "slug": "docusign-clm-reports",
+      "url": "https://baslasolutions.com/insights/docusign-clm-reports/",
+      "status": "queued"
+    },
+    {
+      "title": "AFA Billing: Configuring Fee Arrangements in eBilling",
+      "slug": "afa-billing",
+      "url": "https://baslasolutions.com/insights/afa-billing/",
+      "status": "queued"
+    },
+    {
+      "title": "Legal Invoice Cycle Time: How to Measure and Cut It",
+      "slug": "legal-invoice-cycle-time",
+      "url": "https://baslasolutions.com/insights/legal-invoice-cycle-time/",
+      "status": "queued"
+    },
+    {
+      "title": "AP Validation Rules for Legal Invoices Before Payment",
+      "slug": "ap-validation-rules",
+      "url": "https://baslasolutions.com/insights/ap-validation-rules/",
+      "status": "queued"
+    },
+    {
+      "title": "Legal Cost Allocation: Splitting Spend Across Entities",
+      "slug": "legal-cost-allocation",
+      "url": "https://baslasolutions.com/insights/legal-cost-allocation/",
+      "status": "queued"
+    },
+    {
+      "title": "Coupa Legal Integration: Connecting eBilling to AP",
+      "slug": "coupa-legal-integration",
+      "url": "https://baslasolutions.com/insights/coupa-legal-integration/",
+      "status": "queued"
+    },
+    {
+      "title": "Global E-Billing VAT: Compliance for Legal Invoices",
+      "slug": "global-ebilling-vat",
+      "url": "https://baslasolutions.com/insights/global-ebilling-vat/",
+      "status": "queued"
+    },
+    {
+      "title": "Legal Vendor Scorecard: Traffic Light Reviews at Matter Close",
+      "slug": "legal-vendor-scorecard",
+      "url": "https://baslasolutions.com/insights/legal-vendor-scorecard/",
+      "status": "queued"
+    },
+    {
+      "title": "Tiered Volume Discounts and Early Payment Discounts in eBilling",
+      "slug": "tiered-volume-discounts",
+      "url": "https://baslasolutions.com/insights/tiered-volume-discounts/",
+      "status": "queued"
+    },
+    {
+      "title": "Legal Spend Accruals: A Monthly Close Process for Legal Ops",
+      "slug": "legal-spend-accruals",
+      "url": "https://baslasolutions.com/insights/legal-spend-accruals/",
+      "status": "queued"
+    },
+    {
+      "title": "Collaborative Legal Budgeting: Life of Matter vs Annual Budgets",
+      "slug": "collaborative-legal-budgeting",
+      "url": "https://baslasolutions.com/insights/collaborative-legal-budgeting/",
+      "status": "queued"
+    },
+    {
+      "title": "Onit Counsel Exchange: What Replaced BillingPoint and CounselGO",
+      "slug": "onit-counsel-exchange",
+      "url": "https://baslasolutions.com/insights/onit-counsel-exchange/",
+      "status": "queued"
+    },
+    {
+      "title": "NetDocuments Workspace Templates: Design, Security, Governance",
+      "slug": "netdocuments-workspace-templates",
+      "url": "https://baslasolutions.com/insights/netdocuments-workspace-templates/",
+      "status": "queued"
+    },
+    {
+      "title": "NetDocuments Least Privilege: Access Design for Many Departments",
+      "slug": "netdocuments-least-privilege",
+      "url": "https://baslasolutions.com/insights/netdocuments-least-privilege/",
+      "status": "queued"
+    },
+    {
+      "title": "NetDocuments Secure Link: Safe One-Time Sharing With Outsiders",
+      "slug": "netdocuments-secure-link",
+      "url": "https://baslasolutions.com/insights/netdocuments-secure-link/",
+      "status": "queued"
+    },
+    {
+      "title": "ndOffice Deployment: Editing and Filing From Microsoft Office",
+      "slug": "ndoffice-deployment",
+      "url": "https://baslasolutions.com/insights/ndoffice-deployment/",
+      "status": "queued"
+    },
+    {
+      "title": "NetDocuments Workspace Security Manager: Security at Scale",
+      "slug": "netdocuments-workspace-security-manager",
+      "url": "https://baslasolutions.com/insights/netdocuments-workspace-security-manager/",
+      "status": "queued"
+    },
+    {
+      "title": "NetDocuments DLP and Encryption Key Management Explained",
+      "slug": "netdocuments-dlp-encryption",
+      "url": "https://baslasolutions.com/insights/netdocuments-dlp-encryption/",
+      "status": "queued"
+    },
+    {
+      "title": "Legal Service Request Integration With CLM and ELM",
+      "slug": "legal-service-request-integration",
+      "url": "https://baslasolutions.com/insights/legal-service-request-integration/",
+      "status": "queued"
+    },
+    {
+      "title": "5 Common Legal Intake Mistakes and How to Avoid Them",
+      "slug": "legal-intake-mistakes",
+      "url": "https://baslasolutions.com/insights/legal-intake-mistakes/",
+      "status": "queued"
+    },
+    {
+      "title": "AI Legal Intake: How AI Is Transforming Legal Triage",
+      "slug": "ai-legal-intake",
+      "url": "https://baslasolutions.com/insights/ai-legal-intake/",
+      "status": "queued"
+    },
+    {
+      "title": "Designing a Global Legal Front Door Across Regions",
+      "slug": "global-legal-front-door",
+      "url": "https://baslasolutions.com/insights/global-legal-front-door/",
+      "status": "queued"
+    },
+    {
+      "title": "Multi-Category Legal Intake: Designing Service Categories",
+      "slug": "multi-category-legal-intake",
+      "url": "https://baslasolutions.com/insights/multi-category-legal-intake/",
+      "status": "queued"
+    },
+    {
+      "title": "Automated Legal Triage: How the Routing Mechanics Work",
+      "slug": "automated-legal-triage",
+      "url": "https://baslasolutions.com/insights/automated-legal-triage/",
+      "status": "queued"
+    },
+    {
+      "title": "Self-Service Contracts: How Business Users Draft Safely",
+      "slug": "self-service-contracts",
+      "url": "https://baslasolutions.com/insights/self-service-contracts/",
+      "status": "queued"
+    },
+    {
+      "title": "SSO Integration for Legal Platforms: Onit and SimpleLegal",
+      "slug": "sso-integration",
+      "url": "https://baslasolutions.com/insights/sso-integration/",
+      "status": "queued"
+    },
+    {
+      "title": "Multilingual Legal Intake: Front Door Architecture",
+      "slug": "multilingual-legal-intake",
+      "url": "https://baslasolutions.com/insights/multilingual-legal-intake/",
+      "status": "queued"
+    },
+    {
+      "title": "Communicating With Legal: Channels, Updates, and Records",
+      "slug": "communicating-with-legal",
+      "url": "https://baslasolutions.com/insights/communicating-with-legal/",
+      "status": "queued"
+    },
+    {
+      "title": "Handling On-Behalf-Of Submissions in Legal Intake",
+      "slug": "on-behalf-of-submissions",
+      "url": "https://baslasolutions.com/insights/on-behalf-of-submissions/",
+      "status": "queued"
+    },
+    {
+      "title": "Email Activity App Architecture for Legal Platforms",
+      "slug": "email-activity-app",
+      "url": "https://baslasolutions.com/insights/email-activity-app/",
+      "status": "queued"
+    },
+    {
+      "title": "Key Dates and Timelines for Legal Matters and Contracts",
+      "slug": "key-dates",
+      "url": "https://baslasolutions.com/insights/key-dates/",
+      "status": "queued"
+    },
+    {
+      "title": "Managing Private and Confidential Matters in SimpleLegal",
+      "slug": "confidential-matters",
+      "url": "https://baslasolutions.com/insights/confidential-matters/",
+      "status": "queued"
+    },
+    {
+      "title": "Cross-App Metadata Inheritance in Legal Workflows",
+      "slug": "metadata-inheritance",
+      "url": "https://baslasolutions.com/insights/metadata-inheritance/",
+      "status": "queued"
+    },
+    {
+      "title": "Structuring Matter View Pages: A Practical Layout Guide",
+      "slug": "matter-view-page",
+      "url": "https://baslasolutions.com/insights/matter-view-page/",
+      "status": "queued"
+    },
+    {
+      "title": "Matter Management Security: Profile-Based Access Design",
+      "slug": "matter-management-security",
+      "url": "https://baslasolutions.com/insights/matter-management-security/",
+      "status": "queued"
+    },
+    {
+      "title": "Record Relationships in SimpleLegal: Access and Routing",
+      "slug": "simplelegal-record-relationships",
+      "url": "https://baslasolutions.com/insights/simplelegal-record-relationships/",
+      "status": "queued"
+    },
+    {
+      "title": "Managing the Matter Lifecycle: Stages and Controls",
+      "slug": "matter-lifecycle",
+      "url": "https://baslasolutions.com/insights/matter-lifecycle/",
+      "status": "queued"
+    },
+    {
+      "title": "Automated Matter Numbering: Designing the Protocol",
+      "slug": "matter-numbering",
+      "url": "https://baslasolutions.com/insights/matter-numbering/",
+      "status": "queued"
+    },
+    {
+      "title": "Onit Matter Management: How the Matter Module Works",
+      "slug": "onit-matter-management",
+      "url": "https://baslasolutions.com/insights/onit-matter-management/",
+      "status": "queued"
+    },
+    {
+      "title": "Preventing Legal Intake Bottlenecks: Causes and Fixes",
+      "slug": "intake-bottlenecks",
+      "url": "https://baslasolutions.com/insights/intake-bottlenecks/",
+      "status": "queued"
+    },
+    {
+      "title": "Status Synchronization Across Legal Requests and Matters",
+      "slug": "status-synchronization",
+      "url": "https://baslasolutions.com/insights/status-synchronization/",
+      "status": "queued"
+    },
+    {
+      "title": "Eliminating Incomplete Submissions in Legal Intake",
+      "slug": "incomplete-submissions",
+      "url": "https://baslasolutions.com/insights/incomplete-submissions/",
+      "status": "queued"
+    },
+    {
+      "title": "Triage Bypass Protocols for Legal Service Requests",
+      "slug": "triage-bypass",
+      "url": "https://baslasolutions.com/insights/triage-bypass/",
+      "status": "queued"
+    },
+    {
+      "title": "Managing Reopened Service Requests in Legal Ops",
+      "slug": "reopened-service-requests",
+      "url": "https://baslasolutions.com/insights/reopened-service-requests/",
+      "status": "queued"
+    },
+    {
+      "title": "Matter Closure Controls: What Locks and What Runs On",
+      "slug": "matter-closure",
+      "url": "https://baslasolutions.com/insights/matter-closure/",
+      "status": "queued"
+    },
+    {
+      "title": "Reopening Closed Matters: Rules, Roles, and Billing",
+      "slug": "reopening-closed-matters",
+      "url": "https://baslasolutions.com/insights/reopening-closed-matters/",
+      "status": "queued"
+    },
+    {
+      "title": "How to Structure Custom Matter Attributes",
+      "slug": "custom-matter-attributes",
+      "url": "https://baslasolutions.com/insights/custom-matter-attributes/",
+      "status": "queued"
+    },
+    {
+      "title": "Automated Legal Invoice Review for LEDES Invoices",
+      "slug": "legal-invoice-review",
+      "url": "https://baslasolutions.com/insights/legal-invoice-review/",
+      "status": "queued"
+    },
+    {
+      "title": "Matter-Specific Rates: How to Lock Rates on a Matter",
+      "slug": "matter-specific-rates",
+      "url": "https://baslasolutions.com/insights/matter-specific-rates/",
+      "status": "queued"
+    },
+    {
+      "title": "UTBMS Codes: Validating Task-Based Billing",
+      "slug": "utbms-codes",
+      "url": "https://baslasolutions.com/insights/utbms-codes/",
+      "status": "queued"
+    },
+    {
+      "title": "Non-LEDES Invoices vs LEDES Files: How eBilling Handles Both",
+      "slug": "manual-vs-ledes-invoices",
+      "url": "https://baslasolutions.com/insights/manual-vs-ledes-invoices/",
+      "status": "queued"
+    },
+    {
+      "title": "Invoice Appeal Rules: Setting a 10-Day SLA for Law Firms",
+      "slug": "vendor-appeals-sla",
+      "url": "https://baslasolutions.com/insights/vendor-appeals-sla/",
+      "status": "queued"
+    },
+    {
+      "title": "Block Billing and Vague Narrative Detection Explained",
+      "slug": "block-billing",
+      "url": "https://baslasolutions.com/insights/block-billing/",
+      "status": "queued"
+    },
+    {
+      "title": "Multi-Currency Invoicing: Automated Currency Conversion",
+      "slug": "multi-currency-invoicing",
+      "url": "https://baslasolutions.com/insights/multi-currency-invoicing/",
+      "status": "queued"
+    },
+    {
+      "title": "Managing Regional VAT Tables in Legal eBilling",
+      "slug": "vat-tables",
+      "url": "https://baslasolutions.com/insights/vat-tables/",
+      "status": "queued"
+    },
+    {
+      "title": "Trailing Invoice Windows and Invoice Submission Deadlines",
+      "slug": "trailing-invoice-window",
+      "url": "https://baslasolutions.com/insights/trailing-invoice-window/",
+      "status": "queued"
+    },
+    {
+      "title": "Audit-Ready eBilling Histories: The Invoice Audit Trail",
+      "slug": "invoice-audit-trail",
+      "url": "https://baslasolutions.com/insights/invoice-audit-trail/",
+      "status": "queued"
+    },
+    {
+      "title": "Resolving Payment Holds on Legal Invoices",
+      "slug": "payment-holds",
+      "url": "https://baslasolutions.com/insights/payment-holds/",
+      "status": "queued"
+    },
+    {
+      "title": "Vendor ID Mapping Across Multiple ERPs for Legal Spend",
+      "slug": "vendor-id-mapping",
+      "url": "https://baslasolutions.com/insights/vendor-id-mapping/",
+      "status": "queued"
+    },
+    {
+      "title": "PO Matching for Legal Invoices: How It Works in ELM",
+      "slug": "po-matching",
+      "url": "https://baslasolutions.com/insights/po-matching/",
+      "status": "queued"
+    },
+    {
+      "title": "Legal Entity Mapping: Routing Legal Spend to AP",
+      "slug": "legal-entity-mapping",
+      "url": "https://baslasolutions.com/insights/legal-entity-mapping/",
+      "status": "queued"
+    },
+    {
+      "title": "Vendor Master Data: Office-Level Site Mapping for Law Firms",
+      "slug": "vendor-master-data",
+      "url": "https://baslasolutions.com/insights/vendor-master-data/",
+      "status": "queued"
+    },
+    {
+      "title": "Mandatory Comments: Designing Comment Logic That Holds Up",
+      "slug": "mandatory-comments",
+      "url": "https://baslasolutions.com/insights/mandatory-comments/",
+      "status": "queued"
+    },
+    {
+      "title": "Boundary Value Analysis (BVA) for Legal Platform Testing",
+      "slug": "boundary-value-analysis",
+      "url": "https://baslasolutions.com/insights/boundary-value-analysis/",
+      "status": "queued"
+    },
+    {
+      "title": "Vendor Classification: The Single-Classification Rule",
+      "slug": "vendor-classification",
+      "url": "https://baslasolutions.com/insights/vendor-classification/",
+      "status": "queued"
+    },
+    {
+      "title": "Outside Counsel Selection: Assigning Vendors to Matters",
+      "slug": "outside-counsel-selection",
+      "url": "https://baslasolutions.com/insights/outside-counsel-selection/",
+      "status": "queued"
+    },
+    {
+      "title": "Outside Counsel Engagement Letter: What to Include",
+      "slug": "outside-counsel-engagement-letter",
+      "url": "https://baslasolutions.com/insights/outside-counsel-engagement-letter/",
+      "status": "queued"
+    },
+    {
+      "title": "SOX Audit Trail Requirements for Legal eBilling",
+      "slug": "sox-audit-trail",
+      "url": "https://baslasolutions.com/insights/sox-audit-trail/",
+      "status": "queued"
+    },
+    {
+      "title": "Mitigating Financial Leakage in Legal Spend",
+      "slug": "financial-leakage",
+      "url": "https://baslasolutions.com/insights/financial-leakage/",
+      "status": "queued"
+    },
+    {
+      "title": "Multi-Currency Accounting: Managing Legal GL Account Splits",
+      "slug": "multi-currency-gl-splits",
+      "url": "https://baslasolutions.com/insights/multi-currency-gl-splits/",
+      "status": "queued"
+    },
+    {
+      "title": "Invoice Validation Alerts: Routing eBilling Failures",
+      "slug": "invoice-validation-alerts",
+      "url": "https://baslasolutions.com/insights/invoice-validation-alerts/",
+      "status": "queued"
+    },
+    {
+      "title": "AP Payment File Format: How Outbound Payloads Work",
+      "slug": "payment-file-format",
+      "url": "https://baslasolutions.com/insights/payment-file-format/",
+      "status": "queued"
+    },
+    {
+      "title": "Accrual Automation: Automating Law Firm Accrual Requests",
+      "slug": "accrual-automation",
+      "url": "https://baslasolutions.com/insights/accrual-automation/",
+      "status": "queued"
+    },
+    {
+      "title": "Accrual Cadence Rules: Monthly, Period, or Annual?",
+      "slug": "accrual-cadence",
+      "url": "https://baslasolutions.com/insights/accrual-cadence/",
+      "status": "queued"
+    },
+    {
+      "title": "Accrual Data Validation: Checking Law Firm Estimates",
+      "slug": "accrual-data-validation",
+      "url": "https://baslasolutions.com/insights/accrual-data-validation/",
+      "status": "queued"
+    },
+    {
+      "title": "Managing Billing Contacts for Law Firm eBilling",
+      "slug": "billing-contacts",
+      "url": "https://baslasolutions.com/insights/billing-contacts/",
+      "status": "queued"
+    },
+    {
+      "title": "Capped Fee Arrangements: Setting and Enforcing the Cap",
+      "slug": "capped-fees",
+      "url": "https://baslasolutions.com/insights/capped-fees/",
+      "status": "queued"
+    },
+    {
+      "title": "Early Payment Discounts on Legal Invoices Explained",
+      "slug": "early-payment-discounts",
+      "url": "https://baslasolutions.com/insights/early-payment-discounts/",
+      "status": "queued"
+    },
+    {
+      "title": "Fixed-Fee Legal Billing: Setup, Validation, and Review",
+      "slug": "fixed-fee-legal-billing",
+      "url": "https://baslasolutions.com/insights/fixed-fee-legal-billing/",
+      "status": "queued"
+    },
+    {
+      "title": "Law Firm Panel Review: How to Make It Data-Driven",
+      "slug": "law-firm-panel-review",
+      "url": "https://baslasolutions.com/insights/law-firm-panel-review/",
+      "status": "queued"
+    },
+    {
+      "title": "Legal Budget Types: Choosing the Right Level of Detail",
+      "slug": "legal-budget-types",
+      "url": "https://baslasolutions.com/insights/legal-budget-types/",
+      "status": "queued"
+    },
+    {
+      "title": "VAT on Legal Invoices: The Global VAT Exception Rule",
+      "slug": "vat-legal-invoices",
+      "url": "https://baslasolutions.com/insights/vat-legal-invoices/",
+      "status": "queued"
+    },
+    {
+      "title": "Vendor Data Privacy in Legal Operations Platforms",
+      "slug": "vendor-data-privacy",
+      "url": "https://baslasolutions.com/insights/vendor-data-privacy/",
+      "status": "queued"
+    },
+    {
+      "title": "Vendor Suspension Rules: Deactivating Law Firms Safely",
+      "slug": "vendor-suspension",
+      "url": "https://baslasolutions.com/insights/vendor-suspension/",
+      "status": "queued"
+    },
+    {
+      "title": "Volume Discount Calculation: How TVD Thresholds Work",
+      "slug": "volume-discount-calculation",
+      "url": "https://baslasolutions.com/insights/volume-discount-calculation/",
+      "status": "queued"
+    },
+    {
+      "title": "Budget Variance Warnings: Catching Legal Overruns Early",
+      "slug": "budget-variance-warnings",
+      "url": "https://baslasolutions.com/insights/budget-variance-warnings/",
+      "status": "queued"
+    },
+    {
+      "title": "Contract Analytics: What to Measure in Your CLM",
+      "slug": "contract-analytics",
+      "url": "https://baslasolutions.com/insights/contract-analytics/",
+      "status": "queued"
+    },
+    {
+      "title": "Contract Metadata Taxonomy: How to Design and Govern One",
+      "slug": "contract-metadata-taxonomy",
+      "url": "https://baslasolutions.com/insights/contract-metadata-taxonomy/",
+      "status": "queued"
+    },
+    {
+      "title": "Managing Contract Obligations: Owners, Alerts, and Evidence",
+      "slug": "contract-obligations",
+      "url": "https://baslasolutions.com/insights/contract-obligations/",
+      "status": "queued"
+    },
+    {
+      "title": "Centralized Contract Repository: How to Build One",
+      "slug": "contract-repository",
+      "url": "https://baslasolutions.com/insights/contract-repository/",
+      "status": "queued"
+    },
+    {
+      "title": "Automated Contract Risk Scoring: How It Works",
+      "slug": "contract-risk-scoring",
+      "url": "https://baslasolutions.com/insights/contract-risk-scoring/",
+      "status": "queued"
+    },
+    {
+      "title": "Document Silos in Legal: How to Prevent Them",
+      "slug": "document-silos",
+      "url": "https://baslasolutions.com/insights/document-silos/",
+      "status": "queued"
+    },
+    {
+      "title": "Document Version Control for Contracts and Matters",
+      "slug": "document-version-control",
+      "url": "https://baslasolutions.com/insights/document-version-control/",
+      "status": "queued"
+    },
+    {
+      "title": "Docusign Integration in CLM: A Practical Design Guide",
+      "slug": "docusign-clm-integration",
+      "url": "https://baslasolutions.com/insights/docusign-clm-integration/",
+      "status": "queued"
+    },
+    {
+      "title": "Dynamic Clause Libraries: How to Design and Govern One",
+      "slug": "dynamic-clause-library",
+      "url": "https://baslasolutions.com/insights/dynamic-clause-library/",
+      "status": "queued"
+    },
+    {
+      "title": "End-to-End Contract Lifecycle: Connecting Every Stage",
+      "slug": "end-to-end-contract-lifecycle",
+      "url": "https://baslasolutions.com/insights/end-to-end-contract-lifecycle/",
+      "status": "queued"
+    },
+    {
+      "title": "Legal Email Management: Filing Email to the DMS",
+      "slug": "legal-email-management",
+      "url": "https://baslasolutions.com/insights/legal-email-management/",
+      "status": "queued"
+    },
+    {
+      "title": "NetDocuments Filters: How Auto-Created Filters Work",
+      "slug": "netdocuments-filters",
+      "url": "https://baslasolutions.com/insights/netdocuments-filters/",
+      "status": "queued"
+    },
+    {
+      "title": "NetDocuments Folder Inheritance: Safeguards for PBS",
+      "slug": "netdocuments-folder-inheritance",
+      "url": "https://baslasolutions.com/insights/netdocuments-folder-inheritance/",
+      "status": "queued"
+    },
+    {
+      "title": "NetDocuments Integration With Onit: How It Works",
+      "slug": "netdocuments-integration",
+      "url": "https://baslasolutions.com/insights/netdocuments-integration/",
+      "status": "queued"
+    },
+    {
+      "title": "NetDocuments Lookup Tables: Controlling Metadata",
+      "slug": "netdocuments-lookup-tables",
+      "url": "https://baslasolutions.com/insights/netdocuments-lookup-tables/",
+      "status": "queued"
+    },
+    {
+      "title": "NetDocuments Search Across Cabinets: Saved Search Views",
+      "slug": "netdocuments-search",
+      "url": "https://baslasolutions.com/insights/netdocuments-search/",
+      "status": "queued"
+    },
+    {
+      "title": "Onit App Builder: How Apptitude Architecture Works",
+      "slug": "onit-app-builder",
+      "url": "https://baslasolutions.com/insights/onit-app-builder/",
+      "status": "queued"
+    },
+    {
+      "title": "Advanced Liquid for Onit: Loops, Capture, and Filters",
+      "slug": "onit-liquid-advanced",
+      "url": "https://baslasolutions.com/insights/onit-liquid-advanced/",
+      "status": "queued"
+    },
+    {
+      "title": "Liquid Template Language for Onit: A Beginner's Guide",
+      "slug": "onit-liquid",
+      "url": "https://baslasolutions.com/insights/onit-liquid/",
+      "status": "queued"
+    },
+    {
+      "title": "Onit Workflow Automation: Modeling a Legal Process",
+      "slug": "onit-workflow-automation",
+      "url": "https://baslasolutions.com/insights/onit-workflow-automation/",
+      "status": "queued"
+    },
+    {
+      "title": "Managing Post-Execution Commitments: Governing Signed Contracts",
+      "slug": "post-execution-commitments",
+      "url": "https://baslasolutions.com/insights/post-execution-commitments/",
+      "status": "queued"
+    },
+    {
+      "title": "The Reconcile Phase: Validating Contracts Before Activation",
+      "slug": "reconcile-phase",
+      "url": "https://baslasolutions.com/insights/reconcile-phase/",
+      "status": "queued"
+    },
+    {
+      "title": "Managing a Retention Schedule in a Legal DMS",
+      "slug": "retention-schedule",
+      "url": "https://baslasolutions.com/insights/retention-schedule/",
+      "status": "queued"
+    },
+    {
+      "title": "Risk-Based Contract Approvals: How to Design the Model",
+      "slug": "risk-based-contract-approvals",
+      "url": "https://baslasolutions.com/insights/risk-based-contract-approvals/",
+      "status": "queued"
+    },
+    {
+      "title": "Automated Self-Service NDAs: A Practical Setup Guide",
+      "slug": "self-service-nda",
+      "url": "https://baslasolutions.com/insights/self-service-nda/",
+      "status": "queued"
+    },
+    {
+      "title": "Third-Party Paper Ingestion: A CLM Workflow Guide",
+      "slug": "third-party-paper",
+      "url": "https://baslasolutions.com/insights/third-party-paper/",
+      "status": "queued"
+    },
+    {
+      "title": "White-Label Contract Delivery: Branding Every Touchpoint",
+      "slug": "white-label-contract-delivery",
+      "url": "https://baslasolutions.com/insights/white-label-contract-delivery/",
+      "status": "queued"
+    }
+  ]
+}

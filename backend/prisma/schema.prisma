@@ -1,0 +1,406 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+enum PromptStatus {
+  DRAFT
+  ACTIVE
+  ARCHIVED
+}
+
+enum ArticleGenerationStatus {
+  PENDING
+  RUNNING
+  SUCCEEDED
+  FAILED
+}
+
+enum ArticleWorkflowRunStatus {
+  ACTIVE
+  COMPLETED
+  FAILED
+  CANCELLED
+}
+
+enum ArticleWorkflowStageType {
+  RESEARCH
+  RESEARCH_APPROVAL
+  EVIDENCE
+  OUTLINE
+  DRAFT
+  VALIDATION
+  REVISION
+  FINALIZATION
+}
+
+enum ArticleWorkflowStageStatus {
+  PENDING
+  RUNNING
+  COMPLETED
+  FAILED
+  SKIPPED
+}
+
+enum ResearchIntegrationType {
+  REST_API
+  MCP
+}
+
+enum UserRole {
+  USER
+  ADMIN
+}
+
+model User {
+  id           String              @id @default(cuid()) @db.VarChar(191)
+  email        String              @unique @db.VarChar(191)
+  passwordHash String              @map("password_hash") @db.VarChar(255)
+  role         UserRole            @default(USER)
+  createdAt    DateTime            @default(now()) @map("created_at")
+  updatedAt    DateTime            @updatedAt @map("updated_at")
+  sessions     UserSession[]
+  conversations Conversation[]
+  articles     Article[]
+  articleWorkflowRuns ArticleWorkflowRun[]
+  workflowResearchApprovals WorkflowResearchApproval[]
+
+  @@map("Users")
+}
+
+model UserSession {
+  id        String   @id @default(cuid()) @db.VarChar(191)
+  userId    String   @map("user_id") @db.VarChar(191)
+  tokenHash String   @unique @map("token_hash") @db.Char(64)
+  expiresAt DateTime @map("expires_at")
+  createdAt DateTime @default(now()) @map("created_at")
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, expiresAt])
+  @@index([expiresAt])
+  @@map("UserSessions")
+}
+
+model Prompt {
+  id                     String                @id @default(cuid()) @db.VarChar(191)
+  name                   String                @db.VarChar(191)
+  description            String?               @db.Text
+  status                 PromptStatus          @default(DRAFT)
+  currentActiveVersionId String?               @unique @map("current_active_version_id") @db.VarChar(191)
+  createdAt              DateTime              @default(now()) @map("created_at")
+  updatedAt              DateTime              @updatedAt @map("updated_at")
+  versions               PromptVersion[]       @relation("PromptHistory")
+  currentActiveVersion   PromptVersion?        @relation("PromptCurrentVersion", fields: [currentActiveVersionId], references: [id], onDelete: SetNull)
+  articles               Article[]
+  applicationSettings    ApplicationSettings[]
+
+  @@map("Prompts")
+}
+
+model PromptVersion {
+  id                     String    @id @default(cuid()) @db.VarChar(191)
+  promptId               String    @map("prompt_id") @db.VarChar(191)
+  version                Int
+  originalInstructions   String    @map("original_instructions") @db.LongText
+  generationSettings     Json      @map("generation_settings")
+  sourceDocumentMetadata Json      @map("source_document_metadata")
+  sourceDocumentSha256   String    @map("source_document_sha256") @db.Char(64)
+  createdAt              DateTime  @default(now()) @map("created_at")
+  prompt                 Prompt    @relation("PromptHistory", fields: [promptId], references: [id], onDelete: Restrict)
+  activeForPrompt        Prompt?   @relation("PromptCurrentVersion")
+  articles               Article[]
+  articleWorkflowRuns    ArticleWorkflowRun[]
+
+  @@unique([promptId, version])
+  @@index([promptId, createdAt])
+  @@map("PromptVersions")
+}
+
+model DocumentConfiguration {
+  id                 String                         @id @default(cuid()) @db.VarChar(191)
+  name               String                         @db.VarChar(191)
+  isActive           Boolean                        @default(false) @map("is_active")
+  currentVersionId   String?                        @unique @map("current_version_id") @db.VarChar(191)
+  createdAt          DateTime                       @default(now()) @map("created_at")
+  updatedAt          DateTime                       @updatedAt @map("updated_at")
+  versions           DocumentConfigurationVersion[] @relation("DocumentConfigurationHistory")
+  currentVersion     DocumentConfigurationVersion?  @relation("DocumentConfigurationCurrentVersion", fields: [currentVersionId], references: [id], onDelete: SetNull)
+  generatedDocuments GeneratedDocument[]
+  exportSettings    DocumentExportSettings?
+
+  @@map("DocumentConfigurations")
+}
+
+model DocumentExportSettings {
+  id                      String                @id @default("singleton") @db.VarChar(32)
+  enabled                 Boolean               @default(false)
+  activeConfigurationId   String                @unique @map("active_configuration_id") @db.VarChar(191)
+  updatedAt               DateTime              @updatedAt @map("updated_at")
+  activeConfiguration     DocumentConfiguration @relation(fields: [activeConfigurationId], references: [id], onDelete: Restrict)
+
+  @@map("DocumentExportSettings")
+}
+
+model DocumentConfigurationVersion {
+  id                     String                 @id @default(cuid()) @db.VarChar(191)
+  configurationId        String                 @map("configuration_id") @db.VarChar(191)
+  version                Int
+  formatting             Json
+  createdAt              DateTime               @default(now()) @map("created_at")
+  configuration          DocumentConfiguration  @relation("DocumentConfigurationHistory", fields: [configurationId], references: [id], onDelete: Restrict)
+  activeForConfiguration DocumentConfiguration? @relation("DocumentConfigurationCurrentVersion")
+  generatedDocuments     GeneratedDocument[]
+
+  @@unique([configurationId, version])
+  @@index([configurationId, createdAt])
+  @@map("DocumentConfigurationVersions")
+}
+
+model AIProvider {
+  id                         String               @id @default(cuid()) @db.VarChar(191)
+  identifier                 String               @unique @db.VarChar(191)
+  displayName                String               @map("display_name") @db.VarChar(191)
+  enabled                    Boolean              @default(false)
+  providerType               String               @map("provider_type") @db.VarChar(64)
+  modelConfigurationMetadata Json                 @map("model_configuration_metadata")
+  createdAt                  DateTime             @default(now()) @map("created_at")
+  updatedAt                  DateTime             @updatedAt @map("updated_at")
+  workflows                  GenerationWorkflow[] @relation("WorkflowAIProvider")
+
+  @@map("AIProviders")
+}
+
+model ResearchProvider {
+  id                    String                  @id @default(cuid()) @db.VarChar(191)
+  identifier            String                  @unique @db.VarChar(191)
+  integrationType       ResearchIntegrationType @map("integration_type")
+  enabled               Boolean                 @default(false)
+  configurationMetadata Json                    @map("configuration_metadata")
+  createdAt             DateTime                @default(now()) @map("created_at")
+  updatedAt             DateTime                @updatedAt @map("updated_at")
+  workflows             GenerationWorkflow[]    @relation("WorkflowResearchProvider")
+
+  @@map("ResearchProviders")
+}
+
+model GenerationWorkflow {
+  id                  String                @id @default(cuid()) @db.VarChar(191)
+  name                String                @db.VarChar(191)
+  aiProviderId        String                @map("ai_provider_id") @db.VarChar(191)
+  researchProviderId  String?               @map("research_provider_id") @db.VarChar(191)
+  researchEnabled     Boolean               @default(false) @map("research_enabled")
+  settings            Json
+  generationLimits    Json                  @map("generation_limits")
+  createdAt           DateTime              @default(now()) @map("created_at")
+  updatedAt           DateTime              @updatedAt @map("updated_at")
+  aiProvider          AIProvider            @relation("WorkflowAIProvider", fields: [aiProviderId], references: [id], onDelete: Restrict)
+  researchProvider    ResearchProvider?     @relation("WorkflowResearchProvider", fields: [researchProviderId], references: [id], onDelete: SetNull)
+  articles            Article[]
+  articleWorkflowRuns ArticleWorkflowRun[]
+  applicationSettings ApplicationSettings[]
+
+  @@map("GenerationWorkflows")
+}
+
+model Article {
+  id                   String                  @id @default(cuid()) @db.VarChar(191)
+  ownerId              String?                 @map("owner_id") @db.VarChar(191)
+  keyword              String                  @db.Text
+  generatedResponse    String?                 @map("generated_response") @db.LongText
+  structuredContent    Json?                   @map("structured_content")
+  promptId             String                  @map("prompt_id") @db.VarChar(191)
+  promptVersionId      String                  @map("prompt_version_id") @db.VarChar(191)
+  workflowId           String                  @map("workflow_id") @db.VarChar(191)
+  aiProviderIdentifier String?                 @map("ai_provider_identifier") @db.VarChar(191)
+  modelMetadata        Json?                   @map("model_metadata")
+  status               ArticleGenerationStatus @default(PENDING)
+  errorMetadata        Json?                   @map("error_metadata")
+  createdAt            DateTime                @default(now()) @map("created_at")
+  updatedAt            DateTime                @updatedAt @map("updated_at")
+  prompt               Prompt                  @relation(fields: [promptId], references: [id], onDelete: Restrict)
+  promptVersion        PromptVersion           @relation(fields: [promptVersionId], references: [id], onDelete: Restrict)
+  workflow             GenerationWorkflow      @relation(fields: [workflowId], references: [id], onDelete: Restrict)
+  owner                User?                   @relation(fields: [ownerId], references: [id], onDelete: SetNull)
+  messages             Message[]
+  researchSources      ResearchSource[]
+  generatedDocuments   GeneratedDocument[]
+
+  @@index([promptId, createdAt])
+  @@index([promptVersionId])
+  @@index([workflowId, createdAt])
+  @@index([ownerId, createdAt])
+  @@map("Articles")
+}
+
+model ArticleWorkflowRun {
+  id                   String                   @id @default(cuid()) @db.VarChar(191)
+  ownerId              String                   @map("owner_id") @db.VarChar(191)
+  keyword              String                   @db.VarChar(200)
+  idempotencyKey       String                   @map("idempotency_key") @db.VarChar(128)
+  status               ArticleWorkflowRunStatus @default(ACTIVE)
+  currentStage         ArticleWorkflowStageType  @default(RESEARCH) @map("current_stage")
+  promptVersionId      String                   @map("prompt_version_id") @db.VarChar(191)
+  workflowId           String                   @map("workflow_id") @db.VarChar(191)
+  createdAt            DateTime                 @default(now()) @map("created_at")
+  updatedAt            DateTime                 @updatedAt @map("updated_at")
+  owner                User                     @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  promptVersion        PromptVersion            @relation(fields: [promptVersionId], references: [id], onDelete: Restrict)
+  workflow             GenerationWorkflow       @relation(fields: [workflowId], references: [id], onDelete: Restrict)
+  stages               ArticleWorkflowStage[]
+  researchApprovals    WorkflowResearchApproval[]
+  researchArtifacts    ArticleWorkflowResearchArtifact[]
+
+  @@unique([ownerId, idempotencyKey])
+  @@index([ownerId, updatedAt])
+  @@index([status, updatedAt])
+  @@map("ArticleWorkflowRuns")
+}
+
+model ArticleWorkflowStage {
+  id                  String                     @id @default(cuid()) @db.VarChar(191)
+  workflowRunId       String                     @map("workflow_run_id") @db.VarChar(191)
+  stage               ArticleWorkflowStageType
+  status              ArticleWorkflowStageStatus @default(PENDING)
+  startedAt           DateTime?                  @map("started_at")
+  completedAt         DateTime?                  @map("completed_at")
+  inputVersion        Int?                       @map("input_version")
+  outputVersion       Int?                       @map("output_version")
+  artifactHash        String?                    @map("artifact_hash") @db.Char(64)
+  checkpointMetadata  Json?                      @map("checkpoint_metadata")
+  createdAt           DateTime                   @default(now()) @map("created_at")
+  updatedAt           DateTime                   @updatedAt @map("updated_at")
+  workflowRun         ArticleWorkflowRun         @relation(fields: [workflowRunId], references: [id], onDelete: Cascade)
+
+  @@unique([workflowRunId, stage])
+  @@index([stage, status, updatedAt])
+  @@map("ArticleWorkflowStages")
+}
+
+model WorkflowResearchApproval {
+  id                  String             @id @default(cuid()) @db.VarChar(191)
+  workflowRunId       String             @map("workflow_run_id") @db.VarChar(191)
+  approverId          String             @map("approver_id") @db.VarChar(191)
+  researchVersion     Int                @map("research_version")
+  researchHash        String             @map("research_hash") @db.Char(64)
+  approvedAt          DateTime           @default(now()) @map("approved_at")
+  workflowRun         ArticleWorkflowRun @relation(fields: [workflowRunId], references: [id], onDelete: Cascade)
+  approver            User               @relation(fields: [approverId], references: [id], onDelete: Cascade)
+
+  @@unique([workflowRunId, researchVersion, researchHash], map: "WorkflowResearchApprovals_run_version_hash_key")
+  @@index([approverId, approvedAt])
+  @@map("WorkflowResearchApprovals")
+}
+
+model Conversation {
+  id        String    @id @default(cuid()) @db.VarChar(191)
+  ownerId   String?   @map("owner_id") @db.VarChar(191)
+  title     String?   @db.VarChar(255)
+  createdAt DateTime  @default(now()) @map("created_at")
+  updatedAt DateTime  @updatedAt @map("updated_at")
+  messages  Message[]
+  owner     User?     @relation(fields: [ownerId], references: [id], onDelete: SetNull)
+
+  @@index([ownerId, updatedAt])
+  @@map("Conversations")
+}
+
+model Message {
+  id              String       @id @default(cuid()) @db.VarChar(191)
+  conversationId  String       @map("conversation_id") @db.VarChar(191)
+  role            String       @db.VarChar(32)
+  content         String       @db.LongText
+  linkedArticleId String?      @map("linked_article_id") @db.VarChar(191)
+  createdAt       DateTime     @default(now()) @map("created_at")
+  conversation    Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  linkedArticle   Article?     @relation(fields: [linkedArticleId], references: [id], onDelete: SetNull)
+
+  @@index([conversationId, createdAt])
+  @@index([linkedArticleId])
+  @@map("Messages")
+}
+
+model ResearchSource {
+  id                 String   @id @default(cuid()) @db.VarChar(191)
+  articleId          String   @map("article_id") @db.VarChar(191)
+  sourceUrl          String   @map("source_url") @db.Text
+  title              String?  @db.Text
+  providerIdentifier String   @map("provider_identifier") @db.VarChar(191)
+  retrievalMetadata  Json?    @map("retrieval_metadata")
+  verificationStatus String?  @map("verification_status") @db.VarChar(64)
+  createdAt          DateTime @default(now()) @map("created_at")
+  article            Article  @relation(fields: [articleId], references: [id], onDelete: Cascade)
+
+  @@index([articleId])
+  @@map("ResearchSources")
+}
+
+model GeneratedDocument {
+  id                     String                       @id @default(cuid()) @db.VarChar(191)
+  articleId              String                       @map("article_id") @db.VarChar(191)
+  configurationId        String                       @map("configuration_id") @db.VarChar(191)
+  configurationVersionId String                       @map("configuration_version_id") @db.VarChar(191)
+  filename               String                       @db.VarChar(255)
+  mimeType               String                       @map("mime_type") @db.VarChar(191)
+  fileSizeBytes          BigInt                       @map("file_size_bytes")
+  checksum               String                       @db.Char(64)
+  storageReference       String?                      @map("storage_reference") @db.Text
+  createdAt              DateTime                     @default(now()) @map("created_at")
+  article                Article                      @relation(fields: [articleId], references: [id], onDelete: Cascade)
+  configuration          DocumentConfiguration        @relation(fields: [configurationId], references: [id], onDelete: Restrict)
+  configurationVersion   DocumentConfigurationVersion @relation(fields: [configurationVersionId], references: [id], onDelete: Restrict)
+
+  @@index([articleId, createdAt])
+  @@index([configurationVersionId])
+  @@map("GeneratedDocuments")
+}
+
+model ApplicationSettings {
+  id                String              @id @default("singleton") @db.VarChar(32)
+  activePromptId    String?             @map("active_prompt_id") @db.VarChar(191)
+  defaultWorkflowId String?             @map("default_workflow_id") @db.VarChar(191)
+  defaultModel      String?             @map("default_model") @db.VarChar(191)
+  usageLimits       Json?               @map("usage_limits")
+  settings          Json?
+  updatedAt         DateTime            @updatedAt @map("updated_at")
+  activePrompt      Prompt?             @relation(fields: [activePromptId], references: [id], onDelete: SetNull)
+  defaultWorkflow   GenerationWorkflow? @relation(fields: [defaultWorkflowId], references: [id], onDelete: SetNull)
+
+  @@map("ApplicationSettings")
+}
+
+model ArticleInventory {
+  id           String   @id @default(cuid()) @db.VarChar(191)
+  title        String   @db.VarChar(512)
+  slug         String   @unique @db.VarChar(191)
+  url          String   @db.Text
+  status       String   @db.VarChar(32)
+  snapshotDate DateTime @map("snapshot_date") @db.Date
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  @@index([status, slug])
+  @@index([snapshotDate])
+  @@map("ArticleInventory")
+}
+
+
+
+model ArticleWorkflowResearchArtifact {
+  id            String             @id @default(cuid()) @db.VarChar(191)
+  workflowRunId String             @map("workflow_run_id") @db.VarChar(191)
+  version       Int
+  content       String             @db.LongText
+  contentSha256 String             @map("content_sha256") @db.Char(64)
+  createdAt     DateTime           @default(now()) @map("created_at")
+
+  workflowRun   ArticleWorkflowRun @relation(fields: [workflowRunId], references: [id], onDelete: Cascade)
+
+  @@unique([workflowRunId, version])
+  @@index([workflowRunId])
+  @@map("ArticleWorkflowResearchArtifacts")
+
+}

@@ -1,0 +1,227 @@
+{
+  "meta": {
+    "name": "basla-article-rules",
+    "version": "2026-10-10",
+    "sources": ["ARTICLE-RULES.md", "house-style-brief.md"],
+    "precedence": "ARTICLE-RULES.md wins over house-style-brief.md if they ever disagree. Both are merged here and currently agree.",
+    "company": "Basla Solutions, a legal technology delivery firm",
+    "audience": "In-house legal operations leads and general counsel evaluating or running a legal-platform implementation (Onit, Docusign, NetDocuments, CLM/ELM platforms, eBilling)",
+    "voice": "Experienced practitioner explaining something to a peer. Plain language, second person ('you', 'your') where natural. Useful to the reader first, ranking and AI-search citation second.",
+    "reference_examples": ["clm-testing-draft.md", "legal-front-door-draft.md"],
+    "reference_examples_note": "The brief says to attach these two finished articles as examples. They were not part of the uploaded files."
+  },
+
+  "deliverable": {
+    "format": "markdown",
+    "extension": ".md",
+    "structure": "front matter between --- fences, then body",
+    "file_name": "<slug>-draft.md",
+    "file_name_example": "legal-vendor-management-draft.md",
+    "forbidden_formats": ["docx", "google_doc", "rich_text"],
+    "reason": "The file is pushed to WordPress by a script that reads markdown. Word loses front matter and invites banned tables.",
+    "pre_write_checks": [
+      "Check the topic against inventory.json. If it matches or nearly duplicates an existing slug or title, stop and say so instead of writing a second version.",
+      "Ask for a refreshed inventory if it is more than a couple of weeks old. Unpublished drafts are not in it.",
+      "Check primary_keyword search volume (Ahrefs free keyword generator, Semrush, or Google Keyword Planner). If you cannot check, say so and propose the shortest natural phrase."
+    ]
+  },
+
+  "frontmatter": {
+    "allow_additional_fields": false,
+    "if_rule_needs_new_field": "Leave it out and flag it in the reply. Never invent a key.",
+    "fields": [
+      {"name": "title_tag", "type": "string", "required": true, "max_length_exclusive": 60, "forbid_brand_suffix": true, "notes": "Shown by Google. May differ from h1. Never append '| Basla' or '- Basla Solutions'."},
+      {"name": "title_tag_length", "type": "integer", "required": true, "computed_from": "title_tag"},
+      {"name": "meta_description", "type": "string", "required": true, "min_length": 140, "max_length": 155, "notes": "Keyword front-loaded, states what the article covers. Search-result copy for someone who has not clicked."},
+      {"name": "meta_description_length", "type": "integer", "required": true, "computed_from": "meta_description"},
+      {"name": "excerpt", "type": "string", "required": true, "min_length": 168, "max_length": 211, "sentences": 2, "person": "second", "must_differ_from": "meta_description", "no_em_dash": true, "notes": "Sentence 1 names the reader's situation or stake. Sentence 2 says what the article gives them ('What/Why/How X, and the Y that Z')."},
+      {"name": "excerpt_length", "type": "integer", "required": true, "computed_from": "excerpt"},
+      {"name": "url_slug", "type": "string", "required": true, "pattern": "^/insights/[a-z0-9-]+/$", "notes": "Key is always url_slug, never slug. Short and canonical, drop every word the topic does not need. Example: /insights/contract-playbook/, never /insights/how-to-build-a-legal-playbook-for-contract-negotiation/."},
+      {"name": "h1", "type": "string", "required": true, "max_length_exclusive": 65, "notes": "Usually identical to title_tag, may be slightly longer."},
+      {"name": "h1_length", "type": "integer", "required": true, "computed_from": "h1"},
+      {"name": "persona", "type": "string", "required": true, "sentences": 1, "notes": "Who the reader is and what they need from this article. Not published, so banned-pattern hits here do not count."},
+      {"name": "primary_keyword", "type": "string", "required": true, "must_have_search_volume": true, "notes": "Exact focus phrase. Prefer the short phrase people type: 'contract playbook' (100+ a month) over 'legal playbook for contract negotiation' (no measurable volume)."},
+      {"name": "secondary", "type": "string", "required": true, "format": "comma-separated", "min_items": 2, "max_items": 4},
+      {"name": "page_type", "type": "string", "required": true, "const": "blog"},
+      {"name": "author", "type": "enum", "required": true, "values": ["Anas Nadeem", "Areesha Malik"], "see": "authors"},
+      {"name": "category", "type": "enum", "required": true, "values": ["Onit", "ELM & eBilling", "Legal Intake", "CLM", "Docusign", "NetDocuments", "Legal Operations", "Delivery & QA"], "see": "categories"},
+      {"name": "schema", "type": "string", "required": true, "const": "Article + FAQPage (deploy separately, see faq-schema-guide.md)", "notes": "Leave as the literal note. Never generate an inline application/ld+json block. The site builds FAQPage schema from the visible FAQ at publish time."}
+    ],
+    "field_order": ["title_tag", "title_tag_length", "meta_description", "meta_description_length", "excerpt", "excerpt_length", "url_slug", "h1", "h1_length", "persona", "primary_keyword", "secondary", "page_type", "author", "category", "schema"],
+    "example": {
+      "title_tag": "The 8 Stages of the Contract Lifecycle Explained",
+      "title_tag_length": 48,
+      "meta_description": "The stages of the contract lifecycle run from request through renewal. Real per-stage timing benchmarks, KPIs, and what each stage actually requires.",
+      "meta_description_length": 154,
+      "excerpt": "You need to know exactly where your contracts lose time, and a vague seven-step diagram will not tell you that. Real benchmarks for every stage of the contract lifecycle, request through renewal.",
+      "excerpt_length": 199,
+      "url_slug": "/insights/contract-lifecycle-stages/",
+      "h1": "The 8 Stages of the Contract Lifecycle Explained",
+      "h1_length": 48,
+      "persona": "Legal operations lead mapping or auditing their contract process who needs a stage-by-stage reference with real timing benchmarks, not a generic diagram",
+      "primary_keyword": "stages of the contract lifecycle",
+      "secondary": "contract lifecycle stages, CLM process stages, contract cycle time benchmarks",
+      "page_type": "blog",
+      "author": "Areesha Malik",
+      "category": "CLM",
+      "schema": "Article + FAQPage (deploy separately, see faq-schema-guide.md)"
+    }
+  },
+
+  "categories": [
+    {"value": "Onit", "use_when": "Anything about an Onit product (Unity, SimpleLegal, Apptitude, Counsel Exchange). Vendor-neutral ELM or eBilling topics go to 'ELM & eBilling'."},
+    {"value": "ELM & eBilling", "use_when": "Vendor-neutral ELM, eBilling, matter management, legal spend topics."},
+    {"value": "Legal Intake", "use_when": "Legal intake and request management."},
+    {"value": "CLM", "use_when": "Vendor-neutral contract lifecycle topics. Docusign CLM articles use 'Docusign' instead."},
+    {"value": "Docusign", "use_when": "Every Docusign article, Docusign CLM included."},
+    {"value": "NetDocuments", "use_when": "Every NetDocuments article."},
+    {"value": "Legal Operations", "use_when": "Running the department: KPIs, analytics, benchmarking, maturity, the tech stack, and features that span several platforms."},
+    {"value": "Delivery & QA", "use_when": "Testing, hypercare, documentation, release management and data migration when the article is about no single product. A migration or testing article about one product takes that product's category."}
+  ],
+
+  "authors": [
+    {"name": "Anas Nadeem", "use_for": ["NetDocuments", "Docusign"], "bio": "NetDocuments certified, with legal workflow, document management, and Docusign implementation experience."},
+    {"name": "Areesha Malik", "use_for": ["everything else"]}
+  ],
+
+  "cluster_openers": [
+    {"cluster": "NetDocuments", "opener": "Basla provides certified delivery team members for NetDocuments implementation, ", "certified_allowed": true},
+    {"cluster": "CLM / contracts", "opener": "Basla provides delivery teams for contract lifecycle management software implementation, ", "certified_allowed": false},
+    {"cluster": "Docusign", "opener": "Basla provides delivery teams for Docusign implementation, ", "certified_allowed": false},
+    {"cluster": "Onit", "opener": "Basla provides delivery teams for Onit implementation, ", "certified_allowed": false},
+    {"cluster": "ELM, eBilling, matter management, legal spend", "opener": "Basla provides delivery teams for enterprise legal management and eBilling software implementation, ", "certified_allowed": false},
+    {"cluster": "Legal intake and request management", "opener": "Basla provides delivery teams for legal intake and request management software implementation, ", "certified_allowed": false},
+    {"cluster": "Anything else (QA, hypercare, legal ops, general delivery)", "opener": "Basla provides delivery teams for legal technology implementation, ", "certified_allowed": false}
+  ],
+  "cluster_opener_example": "Basla provides delivery teams for contract lifecycle management software implementation, covering business analysis, clause and workflow configuration, legacy data migration support, testing, documentation, and post-go-live support.",
+
+  "body": {
+    "word_count": {"min": 1700, "max": 1900, "excludes": "frontmatter"},
+    "content_sections_before_conclusion": {"min": 8, "max": 9, "note": "Six is too thin."},
+    "section_headings": [
+      "Every ## heading is a real question a reader would type.",
+      "It names the subject. 'What should be measured?' fails. 'What should ELM implementation measure?' passes."
+    ],
+    "section_openers": [
+      "Every section opens with a complete direct-answer sentence that restates the subject and stands alone.",
+      "Wrong: 'By mapping every routing variable.' Right: 'CLM approval routing is tested by mapping every routing variable.'",
+      "Applies to FAQ answers too."
+    ],
+    "bullets": {
+      "total": {"min": 15, "max": 20},
+      "style": "**Bolded lead-in.** Then the explanation.",
+      "example": "- **Language.** Business users complete forms accurately in their working language, and translation applies to labels, help text, and validation.",
+      "use_for": "Sections describing factors, phases, causes, or options. Zero bullet lists is wrong."
+    },
+    "concreteness": {
+      "min_specific_figures": 12,
+      "kinds": ["durations", "counts", "volumes", "percentages", "ranges"],
+      "note": "Most figures are practical ranges from delivery practice ('a pilot of five to ten negotiators for four weeks') and need no source. Digits or spelled-out are both fine."
+    },
+    "plain_writing": "Say 'the request record' and 'the routing rules', never 'the transactional payload'. If a sentence would survive being read aloud in a project meeting, it is fine."
+  },
+
+  "keyword": {
+    "exact_phrase_count_in_body": {"min": 6, "max": 10},
+    "density_percent": {"min": 0.5, "max": 2.5},
+    "must_appear_in": ["h1", "first sentence of the intro", "one strong section heading and that section's opener", "conclusion opener", "first FAQ question and answer"],
+    "elsewhere": "Use a natural variant: an acronym the H1 defines, the bare noun, or 'the build' / 'the process'.",
+    "check_tool": "node Articles/check-density.js (add the new slug and keyword to its list first)"
+  },
+
+  "links": {
+    "internal": {"min": 4, "max": 7, "source": "inventory.json only", "anchor_style": "Anchors state a fact.", "never_invent_slugs": true, "note": "Both 'published' and 'queued' are fine. A slug in neither list 404s permanently. If the article is part of a batch, cross-link its siblings by name from the queued list."},
+    "external": {
+      "max": 1,
+      "zero_is_fine": true,
+      "use_only_for": "An exact number or specific example the article depends on (survey statistic, published benchmark).",
+      "anchor_rule": "The anchor text must itself state the fact.",
+      "wrong_example": "According to the [2025 Legal Department Operations Index](url), budgets are flat.",
+      "right_example": "Progress Software's State of Legal 2026 report found [47 percent say intake takes four days or longer](url).",
+      "source_naming": "Only the one cited figure's sentence may name its source. No other source is named anywhere in the text.",
+      "no_further_reading_sentences": true,
+      "never_link_domains": ["swiftwaterco.com"],
+      "never_link_consultancies": true,
+      "never_retell_other_firms_case_studies_or_credentials": true,
+      "other_statistics": "Soften into plain language ('63 percent cite workload' becomes 'most departments cite workload').",
+      "vendor_product_facts": "Limits, settings, list prices can be stated as plain facts with no link and no 'NetDocuments documents that...' framing."
+    }
+  },
+
+  "ending": {
+    "order": ["## Conclusion", "## How Basla can help", "## Frequently Asked Questions", "disclaimer"],
+    "nothing_after_disclaimer": true,
+    "conclusion": {"heading": "## Conclusion", "rule": "A real concluding paragraph, not a summary of headings. Opens with the primary keyword."},
+    "how_basla_can_help": {
+      "heading": "## How Basla can help",
+      "paragraphs": {"min": 1, "max": 2},
+      "first_sentence": "Must start with the exact opener from cluster_openers for the article's cluster, then continue with what the team covers.",
+      "forbidden": ["bold inline CTA sentence", "#contact link"],
+      "reason": "The site template appends a 'Work with Basla' card. A CTA in the body shows two stacked cards.",
+      "certified_word": "Only for NetDocuments. Never claim certification for any other platform.",
+      "end_card": "Do not write it. Name the article's cluster in the reply so the right card is attached."
+    },
+    "faq": {"heading": "## Frequently Asked Questions", "question_count": 6, "question_format": "### heading", "answer_format": "Direct-answer paragraph, complete sentence that restates the subject."},
+    "disclaimer": {
+      "exact_markdown": "---\n\n*This article is provided for general information only and does not constitute legal advice. Basla Solutions provides legal technology implementation and support services and does not practice law.*",
+      "no_rewording": true
+    }
+  },
+
+  "banned": {
+    "scope_note": "Check body prose. For frontmatter, only em dash and the other published fields matter. persona is not published.",
+    "patterns": [
+      {"id": "x_not_y_comma", "regex": ",\\s+not\\b", "scope": "body", "fix": "Rewrite as a direct positive statement."},
+      {"id": "rather_than", "regex": "\\brather than\\b", "flags": "i", "scope": "body", "fix": "Rewrite as a direct positive statement."},
+      {"id": "not_just", "regex": "\\bnot just\\b", "flags": "i", "scope": "body", "fix": "Rewrite as a direct positive statement."},
+      {"id": "not_only", "regex": "\\bnot only\\b", "flags": "i", "scope": "body", "fix": "Rewrite as a direct positive statement."},
+      {"id": "not_merely", "regex": "\\bnot merely\\b", "flags": "i", "scope": "body", "fix": "Rewrite as a direct positive statement."},
+      {"id": "instead_of", "regex": "\\binstead of\\b", "flags": "i", "scope": "body", "fix": "Rewrite as a direct positive statement."},
+      {"id": "em_dash", "regex": "\u2014", "scope": "frontmatter_and_body", "fix": "Use a period, comma, or parenthesis."},
+      {"id": "docusign_spelling", "regex": "DocuSign", "scope": "new_articles", "fix": "Spell it Docusign (lowercase s). Older live articles keep DocuSign."},
+      {"id": "markdown_table", "regex": "^\\s*\\|.+\\|\\s*$", "flags": "m", "scope": "body", "fix": "Use bullets."},
+      {"id": "placeholder", "regex": "\\[(INSERT|YOUR|TBD|TODO)[^\\]]*\\]", "flags": "i", "scope": "frontmatter_and_body", "fix": "Leave the fact out of the sentence."},
+      {"id": "named_source_phrase", "regex": "\\b(according to|Swiftwater|Kraft Kennedy|Thomson Reuters|Gartner research)\\b", "flags": "i", "scope": "body", "fix": "Write in your own words with no source named, except the one cited figure.", "note": "Heuristic. Allow the single external-link sentence."},
+      {"id": "byline_block", "regex": "^(Author|Target Audience):", "flags": "m", "scope": "body", "fix": "Remove. The byline comes from the author front matter field."},
+      {"id": "contact_link", "regex": "#contact", "scope": "body", "fix": "Remove. The link lives in the theme card."},
+      {"id": "inline_schema", "regex": "application/ld\\+json", "scope": "body", "fix": "Remove. FAQPage schema is auto-generated."}
+    ],
+    "american_english": {
+      "rule": "American spelling only. Prefer -ize over -ise.",
+      "map": {"programme": "program", "centre": "center", "licence": "license", "organisation": "organization", "enrolment": "enrollment", "behaviour": "behavior", "catalogue": "catalog", "enquiry": "inquiry"},
+      "regex_hint": "\\b(programme|centre|licence|organis\\w*|enrolment|behaviour|catalogue|enquiry|\\w+ise[sd]?)\\b",
+      "regex_hint_note": "Broad, so it needs manual review for false hits such as 'otherwise' or 'exercise'."
+    },
+    "no_pull_quotes": "Never attribute a quotation to a real person unless that quotation was supplied.",
+    "no_placeholders": true
+  },
+
+  "checklist": [
+    "Delivered as a single .md file, not a .docx, named after the slug",
+    "Topic is not already in the inventory",
+    "Frontmatter uses exactly the field names in the schema, no inline schema block",
+    "title_tag under 60 chars, no brand suffix; h1 under 65 chars",
+    "meta_description 140 to 155 chars",
+    "excerpt is a separate string, 168 to 211 chars, exactly 2 sentences, second person",
+    "category is one of the eight exact categories",
+    "Body is 1,700 to 1,900 words across 8 to 9 sections",
+    "15 to 20 bulleted points, bolded lead-in style",
+    "Zero hits for the banned X-not-Y patterns in body prose",
+    "Zero em dashes anywhere",
+    "Zero British spellings",
+    "Zero markdown tables",
+    "No pull quote, no Author / Target Audience block",
+    "Reads as plain practitioner prose, addresses the reader as 'you'",
+    "Zero bracketed placeholders",
+    "Focus keyword 6 to 10 times, in the right places, density 0.5% to 2.5%",
+    "4 to 7 internal links, all from the inventory, none invented",
+    "primary_keyword checked for real search volume",
+    "author is Anas Nadeem for NetDocuments or Docusign, otherwise Areesha Malik",
+    "At most 1 external link, backing an exact number or example, anchor states the fact",
+    "No source named elsewhere, no further-reading sentences, no Swiftwater links",
+    "Docusign spelled with a lowercase s",
+    "Ends: Conclusion, How Basla can help (no #contact, no bold CTA), Frequently Asked Questions (exactly 6), exact disclaimer",
+    "How Basla can help opens with the cluster's exact service sentence; 'certified' only for NetDocuments",
+    "No end card written; the cluster is named in the reply"
+  ]
+}
