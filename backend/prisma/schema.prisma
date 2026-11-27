@@ -1,5 +1,6 @@
 generator client {
   provider = "prisma-client-js"
+  output   = "../src/generated/prisma-stage5"
 }
 
 datasource db {
@@ -68,6 +69,10 @@ model User {
   articles     Article[]
   articleWorkflowRuns ArticleWorkflowRun[]
   workflowResearchApprovals WorkflowResearchApproval[]
+  workflowEvidenceApprovals WorkflowEvidenceApproval[]
+  workflowOutlineApprovals WorkflowOutlineApproval[]
+  workflowDraftApprovals WorkflowDraftApproval[]
+  workflowValidationDecisions WorkflowValidationDecision[]
 
   @@map("Users")
 }
@@ -114,6 +119,9 @@ model PromptVersion {
   activeForPrompt        Prompt?   @relation("PromptCurrentVersion")
   articles               Article[]
   articleWorkflowRuns    ArticleWorkflowRun[]
+  workflowOutlineArtifacts ArticleWorkflowOutlineArtifact[]
+  workflowDraftArtifacts ArticleWorkflowDraftArtifact[]
+  workflowValidationReports ArticleWorkflowValidationReport[]
 
   @@unique([promptId, version])
   @@index([promptId, createdAt])
@@ -253,6 +261,15 @@ model ArticleWorkflowRun {
   stages               ArticleWorkflowStage[]
   researchApprovals    WorkflowResearchApproval[]
   researchArtifacts    ArticleWorkflowResearchArtifact[]
+  evidenceArtifacts    ArticleWorkflowEvidenceArtifact[]
+  evidenceSources      ArticleWorkflowEvidenceSource[]
+  evidenceApprovals    WorkflowEvidenceApproval[]
+  outlineArtifacts     ArticleWorkflowOutlineArtifact[]
+  outlineApprovals     WorkflowOutlineApproval[]
+  draftArtifacts       ArticleWorkflowDraftArtifact[]
+  draftApprovals       WorkflowDraftApproval[]
+  validationReports    ArticleWorkflowValidationReport[]
+  validationDecisions  WorkflowValidationDecision[]
 
   @@unique([ownerId, idempotencyKey])
   @@index([ownerId, updatedAt])
@@ -403,4 +420,208 @@ model ArticleWorkflowResearchArtifact {
   @@index([workflowRunId])
   @@map("ArticleWorkflowResearchArtifacts")
 
+}
+
+model ArticleWorkflowEvidenceArtifact {
+  id                   String             @id @default(cuid()) @db.VarChar(191)
+  workflowRunId        String             @map("workflow_run_id") @db.VarChar(191)
+  version              Int
+  inputResearchVersion Int                @map("input_research_version")
+  inputResearchHash    String             @map("input_research_hash") @db.Char(64)
+  idempotencyKey       String?            @map("idempotency_key") @db.VarChar(128)
+  idempotencyRequestHash String?           @map("idempotency_request_hash") @db.Char(64)
+  claims               Json
+  contentSha256        String             @map("content_sha256") @db.Char(64)
+  createdAt            DateTime           @default(now()) @map("created_at")
+  workflowRun          ArticleWorkflowRun @relation(fields: [workflowRunId], references: [id], onDelete: Cascade)
+  sources              ArticleWorkflowEvidenceSource[]
+  approvals            WorkflowEvidenceApproval[]
+
+  @@unique([workflowRunId, version])
+  @@unique([workflowRunId, idempotencyKey])
+  @@index([workflowRunId, createdAt])
+  @@map("ArticleWorkflowEvidenceArtifacts")
+}
+
+model ArticleWorkflowEvidenceSource {
+  id                String                        @id @default(cuid()) @db.VarChar(191)
+  workflowRunId     String                        @map("workflow_run_id") @db.VarChar(191)
+  evidenceArtifactId String                        @map("evidence_artifact_id") @db.VarChar(191)
+  sourceKey         String                        @map("source_key") @db.VarChar(64)
+  sourceUrl         String?                       @map("source_url") @db.Text
+  title             String?                       @db.VarChar(512)
+  content           String                        @db.LongText
+  contentSha256     String                        @map("content_sha256") @db.Char(64)
+  retrievalStatus   String                        @map("retrieval_status") @db.VarChar(32)
+  createdAt         DateTime                      @default(now()) @map("created_at")
+  workflowRun       ArticleWorkflowRun            @relation(fields: [workflowRunId], references: [id], onDelete: Cascade)
+  evidenceArtifact  ArticleWorkflowEvidenceArtifact @relation(fields: [evidenceArtifactId], references: [id], onDelete: Cascade)
+  draftRelationships ArticleWorkflowDraftSource[]
+
+  @@unique([evidenceArtifactId, sourceKey])
+  @@index([workflowRunId, createdAt])
+  @@map("ArticleWorkflowEvidenceSources")
+}
+
+model WorkflowEvidenceApproval {
+  id                String                        @id @default(cuid()) @db.VarChar(191)
+  workflowRunId     String                        @map("workflow_run_id") @db.VarChar(191)
+  evidenceArtifactId String                        @map("evidence_artifact_id") @db.VarChar(191)
+  approverId        String                        @map("approver_id") @db.VarChar(191)
+  evidenceVersion   Int                           @map("evidence_version")
+  evidenceHash      String                        @map("evidence_hash") @db.Char(64)
+  approvedAt        DateTime                      @default(now()) @map("approved_at")
+  workflowRun       ArticleWorkflowRun            @relation(fields: [workflowRunId], references: [id], onDelete: Cascade)
+  evidenceArtifact  ArticleWorkflowEvidenceArtifact @relation(fields: [evidenceArtifactId], references: [id], onDelete: Cascade)
+  approver          User                          @relation(fields: [approverId], references: [id], onDelete: Cascade)
+
+  @@unique([workflowRunId, evidenceVersion, evidenceHash])
+  @@index([approverId, approvedAt])
+  @@map("WorkflowEvidenceApprovals")
+}
+
+model ArticleWorkflowOutlineArtifact {
+  id                    String             @id @default(cuid()) @db.VarChar(191)
+  workflowRunId         String             @map("workflow_run_id") @db.VarChar(191)
+  version               Int
+  inputResearchVersion  Int                @map("input_research_version")
+  inputResearchHash     String             @map("input_research_hash") @db.Char(64)
+  inputEvidenceVersion  Int                @map("input_evidence_version")
+  inputEvidenceHash     String             @map("input_evidence_hash") @db.Char(64)
+  promptVersionId       String             @map("prompt_version_id") @db.VarChar(191)
+  idempotencyKey        String             @map("idempotency_key") @db.VarChar(128)
+  requestHash           String             @map("request_hash") @db.Char(64)
+  outline               Json
+  contentSha256         String             @map("content_sha256") @db.Char(64)
+  createdAt             DateTime           @default(now()) @map("created_at")
+  workflowRun           ArticleWorkflowRun @relation(fields: [workflowRunId], references: [id], onDelete: Cascade)
+  promptVersion         PromptVersion      @relation(fields: [promptVersionId], references: [id], onDelete: Restrict)
+  approvals             WorkflowOutlineApproval[]
+
+  @@unique([workflowRunId, version])
+  @@unique([workflowRunId, idempotencyKey], map: "OutlineArtifacts_run_idempotency_key")
+  @@index([workflowRunId, createdAt])
+  @@map("ArticleWorkflowOutlineArtifacts")
+}
+
+model WorkflowOutlineApproval {
+  id                   String                         @id @default(cuid()) @db.VarChar(191)
+  workflowRunId        String                         @map("workflow_run_id") @db.VarChar(191)
+  outlineArtifactId    String                         @map("outline_artifact_id") @db.VarChar(191)
+  approverId           String                         @map("approver_id") @db.VarChar(191)
+  outlineVersion       Int                            @map("outline_version")
+  outlineHash          String                         @map("outline_hash") @db.Char(64)
+  approvedAt           DateTime                       @default(now()) @map("approved_at")
+  workflowRun          ArticleWorkflowRun             @relation(fields: [workflowRunId], references: [id], onDelete: Cascade)
+  outlineArtifact      ArticleWorkflowOutlineArtifact @relation(fields: [outlineArtifactId], references: [id], onDelete: Cascade)
+  approver             User                           @relation(fields: [approverId], references: [id], onDelete: Cascade)
+
+  @@unique([workflowRunId, outlineVersion, outlineHash], map: "OutlineApprovals_run_version_hash_key")
+  @@index([approverId, approvedAt])
+  @@map("WorkflowOutlineApprovals")
+}
+
+model ArticleWorkflowDraftArtifact {
+  id                   String             @id @default(cuid()) @db.VarChar(191)
+  workflowRunId        String             @map("workflow_run_id") @db.VarChar(191)
+  version              Int
+  inputResearchVersion Int                @map("input_research_version")
+  inputResearchHash    String             @map("input_research_hash") @db.Char(64)
+  inputEvidenceVersion Int                @map("input_evidence_version")
+  inputEvidenceHash    String             @map("input_evidence_hash") @db.Char(64)
+  inputOutlineVersion  Int                @map("input_outline_version")
+  inputOutlineHash     String             @map("input_outline_hash") @db.Char(64)
+  promptVersionId      String             @map("prompt_version_id") @db.VarChar(191)
+  idempotencyKey       String             @map("idempotency_key") @db.VarChar(128)
+  requestHash          String             @map("request_hash") @db.Char(64)
+  markdown             String             @db.LongText
+  metadata             Json
+  contentSha256        String             @map("content_sha256") @db.Char(64)
+  createdAt            DateTime           @default(now()) @map("created_at")
+  workflowRun          ArticleWorkflowRun @relation(fields: [workflowRunId], references: [id], onDelete: Cascade)
+  promptVersion        PromptVersion      @relation(fields: [promptVersionId], references: [id], onDelete: Restrict)
+  sources              ArticleWorkflowDraftSource[]
+  approvals            WorkflowDraftApproval[]
+  validationReports    ArticleWorkflowValidationReport[]
+
+  @@unique([workflowRunId, version])
+  @@unique([workflowRunId, idempotencyKey], map: "DraftArtifacts_run_idempotency_key")
+  @@index([workflowRunId, createdAt])
+  @@map("ArticleWorkflowDraftArtifacts")
+}
+
+model ArticleWorkflowDraftSource {
+  id               String                        @id @default(cuid()) @db.VarChar(191)
+  draftArtifactId  String                        @map("draft_artifact_id") @db.VarChar(191)
+  evidenceSourceId String                        @map("evidence_source_id") @db.VarChar(191)
+  citationCount    Int                           @default(0) @map("citation_count")
+  draftArtifact    ArticleWorkflowDraftArtifact  @relation(fields: [draftArtifactId], references: [id], onDelete: Cascade)
+  evidenceSource   ArticleWorkflowEvidenceSource @relation(fields: [evidenceSourceId], references: [id], onDelete: Restrict)
+
+  @@unique([draftArtifactId, evidenceSourceId], map: "DraftSources_artifact_source_key")
+  @@index([evidenceSourceId])
+  @@map("ArticleWorkflowDraftSources")
+}
+
+model WorkflowDraftApproval {
+  id              String                       @id @default(cuid()) @db.VarChar(191)
+  workflowRunId   String                       @map("workflow_run_id") @db.VarChar(191)
+  draftArtifactId String                       @map("draft_artifact_id") @db.VarChar(191)
+  approverId      String                       @map("approver_id") @db.VarChar(191)
+  draftVersion    Int                          @map("draft_version")
+  draftHash       String                       @map("draft_hash") @db.Char(64)
+  approvedAt      DateTime                     @default(now()) @map("approved_at")
+  workflowRun     ArticleWorkflowRun           @relation(fields: [workflowRunId], references: [id], onDelete: Cascade)
+  draftArtifact   ArticleWorkflowDraftArtifact @relation(fields: [draftArtifactId], references: [id], onDelete: Cascade)
+  approver        User                         @relation(fields: [approverId], references: [id], onDelete: Cascade)
+
+  @@unique([workflowRunId, draftVersion, draftHash], map: "DraftApprovals_run_version_hash_key")
+  @@index([approverId, approvedAt])
+  @@map("WorkflowDraftApprovals")
+}
+
+model ArticleWorkflowValidationReport {
+  id                   String                       @id @default(cuid()) @db.VarChar(191)
+  workflowRunId        String                       @map("workflow_run_id") @db.VarChar(191)
+  version              Int
+  draftArtifactId      String                       @map("draft_artifact_id") @db.VarChar(191)
+  draftVersion         Int                          @map("draft_version")
+  draftHash            String                       @map("draft_hash") @db.Char(64)
+  promptVersionId      String                       @map("prompt_version_id") @db.VarChar(191)
+  inputOutlineVersion  Int                          @map("input_outline_version")
+  inputOutlineHash     String                       @map("input_outline_hash") @db.Char(64)
+  inputEvidenceVersion Int                          @map("input_evidence_version")
+  inputEvidenceHash    String                       @map("input_evidence_hash") @db.Char(64)
+  idempotencyKey       String                       @map("idempotency_key") @db.VarChar(128)
+  requestHash          String                       @map("request_hash") @db.Char(64)
+  report               Json
+  reportHash           String                       @map("report_hash") @db.Char(64)
+  createdAt            DateTime                     @default(now()) @map("created_at")
+  workflowRun          ArticleWorkflowRun           @relation(fields: [workflowRunId], references: [id], onDelete: Cascade)
+  draftArtifact        ArticleWorkflowDraftArtifact @relation(fields: [draftArtifactId], references: [id], onDelete: Restrict)
+  promptVersion        PromptVersion                @relation(fields: [promptVersionId], references: [id], onDelete: Restrict)
+  decisions            WorkflowValidationDecision[]
+
+  @@unique([workflowRunId, version])
+  @@unique([workflowRunId, idempotencyKey], map: "ValReports_run_idempotency_key")
+  @@index([workflowRunId, createdAt])
+  @@map("ArticleWorkflowValidationReports")
+}
+
+model WorkflowValidationDecision {
+  id            String                         @id @default(cuid()) @db.VarChar(191)
+  workflowRunId String                         @map("workflow_run_id") @db.VarChar(191)
+  reportId      String                         @map("report_id") @db.VarChar(191)
+  approverId    String                         @map("approver_id") @db.VarChar(191)
+  reportVersion Int                            @map("report_version")
+  reportHash    String                         @map("report_hash") @db.Char(64)
+  decision      String                         @db.VarChar(64)
+  createdAt     DateTime                       @default(now()) @map("created_at")
+  workflowRun   ArticleWorkflowRun             @relation(fields: [workflowRunId], references: [id], onDelete: Cascade)
+  report        ArticleWorkflowValidationReport @relation(fields: [reportId], references: [id], onDelete: Cascade)
+  approver      User                           @relation(fields: [approverId], references: [id], onDelete: Cascade)
+
+  @@unique([workflowRunId, reportVersion, reportHash], map: "ValDecisions_run_version_hash_key")
+  @@index([approverId, createdAt])
+  @@map("WorkflowValidationDecisions")
 }

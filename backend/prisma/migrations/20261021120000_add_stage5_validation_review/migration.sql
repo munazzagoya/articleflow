@@ -1,0 +1,42 @@
+CREATE TABLE `ArticleWorkflowValidationReports` (
+  `id` VARCHAR(191) NOT NULL,
+  `workflow_run_id` VARCHAR(191) NOT NULL,
+  `version` INTEGER NOT NULL,
+  `draft_artifact_id` VARCHAR(191) NOT NULL,
+  `draft_version` INTEGER NOT NULL,
+  `draft_hash` CHAR(64) NOT NULL,
+  `prompt_version_id` VARCHAR(191) NOT NULL,
+  `input_outline_version` INTEGER NOT NULL,
+  `input_outline_hash` CHAR(64) NOT NULL,
+  `input_evidence_version` INTEGER NOT NULL,
+  `input_evidence_hash` CHAR(64) NOT NULL,
+  `idempotency_key` VARCHAR(128) NOT NULL,
+  `request_hash` CHAR(64) NOT NULL,
+  `report` JSON NOT NULL,
+  `report_hash` CHAR(64) NOT NULL,
+  `created_at` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  INDEX `ArticleWorkflowValidationReports_workflow_run_id_created_at_idx` (`workflow_run_id`, `created_at`),
+  UNIQUE INDEX `ArticleWorkflowValidationReports_workflow_run_id_version_key` (`workflow_run_id`, `version`),
+  UNIQUE INDEX `ValReports_run_idempotency_key` (`workflow_run_id`, `idempotency_key`),
+  PRIMARY KEY (`id`),
+  CONSTRAINT `ArticleWorkflowValidationReports_workflow_run_id_fkey` FOREIGN KEY (`workflow_run_id`) REFERENCES `ArticleWorkflowRuns` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
+  CONSTRAINT `ArticleWorkflowValidationReports_draft_artifact_id_fkey` FOREIGN KEY (`draft_artifact_id`) REFERENCES `ArticleWorkflowDraftArtifacts` (`id`) ON DELETE RESTRICT ON UPDATE CASCADE,
+  CONSTRAINT `ArticleWorkflowValidationReports_prompt_version_id_fkey` FOREIGN KEY (`prompt_version_id`) REFERENCES `PromptVersions` (`id`) ON DELETE RESTRICT ON UPDATE CASCADE
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+CREATE TABLE `WorkflowValidationDecisions` (
+  `id` VARCHAR(191) NOT NULL,
+  `workflow_run_id` VARCHAR(191) NOT NULL,
+  `report_id` VARCHAR(191) NOT NULL,
+  `approver_id` VARCHAR(191) NOT NULL,
+  `report_version` INTEGER NOT NULL,
+  `report_hash` CHAR(64) NOT NULL,
+  `decision` VARCHAR(64) NOT NULL,
+  `created_at` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  INDEX `WorkflowValidationDecisions_approver_id_created_at_idx` (`approver_id`, `created_at`),
+  UNIQUE INDEX `ValDecisions_run_version_hash_key` (`workflow_run_id`, `report_version`, `report_hash`),
+  PRIMARY KEY (`id`),
+  CONSTRAINT `WorkflowValidationDecisions_workflow_run_id_fkey` FOREIGN KEY (`workflow_run_id`) REFERENCES `ArticleWorkflowRuns` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
+  CONSTRAINT `WorkflowValidationDecisions_report_id_fkey` FOREIGN KEY (`report_id`) REFERENCES `ArticleWorkflowValidationReports` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
+  CONSTRAINT `WorkflowValidationDecisions_approver_id_fkey` FOREIGN KEY (`approver_id`) REFERENCES `Users` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;

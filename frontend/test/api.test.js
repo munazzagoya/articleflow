@@ -59,6 +59,73 @@ test("API client connects to persisted conversation and article endpoints", asyn
   ]);
 });
 
+test("Stage 3 API methods preserve hash/version inputs, CSRF and idempotency headers", async () => {
+  const requests = [];
+  const api = createArticleApi({
+    baseUrl: "http://localhost:4000/api",
+    fetchImplementation: async (url, options) => { requests.push({ url, options }); return jsonResponse({ outline: {} }); },
+  });
+  await api.getStage3Outline("workflow/1");
+  await api.generateStage3Outline("workflow/1", { expectedVersion: 2, expectedHash: "a".repeat(64), revisionInstruction: "Add an FAQ" }, "csrf", "request-key-123");
+  await api.saveStage3Outline("workflow/1", { expectedVersion: 2, expectedHash: "a".repeat(64), outline: { h1: "Edited" } }, "csrf", "edit-key-123");
+  await api.approveStage3Outline("workflow/1", 3, "b".repeat(64), "csrf");
+  assert.match(requests[0].url, /\/workflows\/workflow%2F1\/outline$/);
+  assert.equal(requests[1].options.headers["x-csrf-token"], "csrf");
+  assert.equal(requests[1].options.headers["idempotency-key"], "request-key-123");
+  assert.equal(JSON.parse(requests[1].options.body).expectedVersion, 2);
+  assert.equal(requests[2].options.headers["idempotency-key"], "edit-key-123");
+  assert.deepEqual(JSON.parse(requests[3].options.body), { outlineVersion: 3, outlineHash: "b".repeat(64) });
+});
+
+test("Stage 2 API saves evidence with CSRF and idempotency and exposes persisted approval", async () => {
+  const requests = [];
+  const api = createArticleApi({
+    baseUrl: "https://articleflow.example/api",
+    fetchImplementation: async (url, options) => {
+      requests.push({ url, options });
+      return jsonResponse({ workflow: { currentStage: "OUTLINE" }, evidence: { version: 1 } });
+    },
+  });
+  await api.getStage2Evidence("run-1");
+  await api.saveStage2Evidence("run-1", { expectedVersion: 0, sources: [], claims: [] }, "csrf-proof", "evidence-key-123");
+  await api.approveStage2Evidence("run-1", 1, "a".repeat(64), "csrf-proof");
+  assert.equal(requests[0].url, "https://articleflow.example/api/workflows/run-1/evidence");
+  assert.equal(requests[1].options.headers["x-csrf-token"], "csrf-proof");
+  assert.equal(requests[1].options.headers["idempotency-key"], "evidence-key-123");
+  assert.equal(requests[2].options.headers["x-csrf-token"], "csrf-proof");
+  assert.deepEqual(JSON.parse(requests[2].options.body), { evidenceVersion: 1, evidenceHash: "a".repeat(64) });
+});
+
+test("Stage 4 API preserves draft version/hash, CSRF, recovery and idempotency contracts", async () => {
+  const requests = [];
+  const api = createArticleApi({ baseUrl: "https://articleflow.example/api", fetchImplementation: async (url, options) => { requests.push({ url, options }); return jsonResponse({ draft: { version: 2 } }); } });
+  await api.getStage4Draft("run-4");
+  await api.generateStage4Draft("run-4", { expectedVersion: 1, expectedHash: "a".repeat(64), revisionInstruction: "Improve clarity" }, "csrf", "draft-key-123");
+  await api.saveStage4Draft("run-4", { expectedVersion: 2, expectedHash: "b".repeat(64), markdown: "# Article" }, "csrf", "edit-key-123");
+  await api.recoverStage4Draft("run-4", true, "csrf");
+  await api.approveStage4Draft("run-4", 3, "c".repeat(64), "csrf");
+  assert.match(requests[0].url, /\/workflows\/run-4\/draft$/);
+  assert.equal(requests[1].options.headers["x-csrf-token"], "csrf");
+  assert.equal(requests[1].options.headers["idempotency-key"], "draft-key-123");
+  assert.equal(JSON.parse(requests[1].options.body).expectedVersion, 1);
+  assert.equal(requests[2].options.headers["idempotency-key"], "edit-key-123");
+  assert.equal(JSON.parse(requests[4].options.body).draftHash, "c".repeat(64));
+});
+
+test("Stage 5 API preserves CSRF, idempotency, report hashes, and recovery confirmation", async () => {
+  const requests = [];
+  const api = createArticleApi({ baseUrl: "https://articleflow.example/api", fetchImplementation: async (url, options) => { requests.push({ url, options }); return jsonResponse({ report: { version: 2 } }); } });
+  await api.getStage5Validation("run-5");
+  await api.runStage5Validation("run-5", "csrf", "validation-key-123");
+  await api.recoverStage5Validation("run-5", true, "csrf");
+  await api.decideStage5Validation("run-5", 2, "d".repeat(64), "csrf");
+  assert.match(requests[0].url, /\/workflows\/run-5\/validation$/);
+  assert.equal(requests[1].options.headers["idempotency-key"], "validation-key-123");
+  assert.equal(requests[1].options.headers["x-csrf-token"], "csrf");
+  assert.deepEqual(JSON.parse(requests[2].options.body), { validationStopped: true });
+  assert.deepEqual(JSON.parse(requests[3].options.body), { reportVersion: 2, reportHash: "d".repeat(64) });
+});
+
 test("API client returns a real DOCX blob and rejects unsafe download filenames", async () => {
   const blob = new Blob(["docx-bytes"]);
   const api = createArticleApi({

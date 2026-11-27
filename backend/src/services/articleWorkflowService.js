@@ -305,6 +305,37 @@ export async function transitionArticleWorkflowStage(
       409,
     );
   }
+  if (stage === "EVIDENCE") {
+    throw workflowError(
+      "EVIDENCE_APPROVAL_REQUIRED",
+      "Evidence stages can only be completed through the hash-bound evidence approval endpoint.",
+      409,
+    );
+  }
+  if (stage === "OUTLINE") {
+    throw workflowError(
+      "OUTLINE_APPROVAL_REQUIRED",
+      "Outline stages can only be completed through the latest version and hash-bound approval endpoint.",
+      409,
+    );
+  }
+  if (stage === "DRAFT" && action === "complete") {
+    throw workflowError(
+      "DRAFT_APPROVAL_REQUIRED",
+      "Draft stages can only be completed through the latest version and hash-bound approval endpoint.",
+      409,
+    );
+  }
+  if (stage === "VALIDATION") {
+    throw workflowError(
+      "VALIDATION_DECISION_REQUIRED",
+      "Validation can only be run, recovered, or advanced through its dedicated report and hash-bound decision endpoints.",
+      409,
+    );
+  }
+  if (stage === "REVISION") {
+    throw workflowError("REVISION_STAGE_UNAVAILABLE", "Stage 6 is not implemented and cannot be started through a generic transition.", 409);
+  }
 
   const normalizedInputVersion = validateVersion(inputVersion, "inputVersion");
   if (action === "complete") {

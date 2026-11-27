@@ -146,3 +146,47 @@ test("Cloudflare adapter reports invalid JSON and invalid success payloads", asy
     });
   }
 });
+
+test("Cloudflare adapter distinguishes rejected requests, oversized input, upstream outages, and connection failures", async (context) => {
+  const cases = [
+    ["invalid request", 400, "PROVIDER_REJECTED_REQUEST", 502],
+    ["request too large", 413, "PROVIDER_REQUEST_TOO_LARGE", 413],
+    ["upstream outage", 503, "PROVIDER_UNAVAILABLE", 503],
+  ];
+  for (const [label, status, code, httpStatus] of cases) {
+    await context.test(label, async () => {
+      const provider = createCloudflareWorkersAiProvider({
+        accountId: "account",
+        apiToken: "never-included-in-errors",
+        fetchImplementation: async () => new Response("private upstream body", { status }),
+      });
+      await assert.rejects(provider.generate({ model }), (error) =>
+        error.code === code && error.httpStatus === httpStatus &&
+        !error.message.includes("private upstream body") &&
+        !error.message.includes("never-included-in-errors"));
+    });
+  }
+
+  const rejectedPayloadProvider = createCloudflareWorkersAiProvider({
+    accountId: "account",
+    apiToken: "never-included-in-errors",
+    fetchImplementation: async () => new Response(JSON.stringify({
+      success: false,
+      errors: [{ code: 1234, message: "private provider diagnostic" }],
+    }), { status: 200 }),
+  });
+  await assert.rejects(rejectedPayloadProvider.generate({ model }), (error) =>
+    error.code === "PROVIDER_REJECTED_REQUEST" &&
+    error.details.providerCodes[0] === 1234 &&
+    !error.message.includes("private provider diagnostic"));
+
+  const networkProvider = createCloudflareWorkersAiProvider({
+    accountId: "account",
+    apiToken: "never-included-in-errors",
+    fetchImplementation: async () => { throw new TypeError("private network diagnostic"); },
+  });
+  await assert.rejects(networkProvider.generate({ model }), (error) =>
+    error.code === "PROVIDER_NETWORK_ERROR" &&
+    !error.message.includes("private network diagnostic") &&
+    !error.message.includes("never-included-in-errors"));
+});

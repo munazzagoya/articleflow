@@ -9,6 +9,7 @@ node_modules/
 # Build output
 dist/
 coverage/
+backend/src/generated/
 
 # Logs
 npm-debug.log*
@@ -25,3 +26,6 @@ desktop.ini
 
 # Local runtime data
 *.log
+
+# Backup folders
+.backup-*/

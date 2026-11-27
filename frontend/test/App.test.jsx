@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { cleanup, render, screen, within } from "@testing-library/react";
+import { cleanup, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import App from "../src/App.jsx";
 import { articleApi } from "../src/api.js";
@@ -21,6 +21,17 @@ vi.mock("../src/api.js", () => ({
     getGenerationStatus: vi.fn(),
     getValidationReport: vi.fn(),
     getConversation: vi.fn(),
+    createResearchWorkflow: vi.fn(),
+    getResearchWorkflow: vi.fn(),
+    getStage1Research: vi.fn(),
+    generateStage1Research: vi.fn(),
+    reviseStage1Research: vi.fn(),
+    approveStage1Research: vi.fn(),
+    getStage2Evidence: vi.fn(),
+    getStage3Outline: vi.fn(),
+    getStage4Draft: vi.fn(),
+    getStage5Validation: vi.fn(),
+    decideStage5Validation: vi.fn(),
   },
   getApiErrorMessage: (error) => error.message,
 }));
@@ -56,7 +67,8 @@ const savedArticleWithSeoMetadata = [
 ].join("\n");
 
 beforeEach(() => {
-  vi.clearAllMocks();
+  vi.resetAllMocks();
+  window.localStorage.clear();
   articleApi.health.mockResolvedValue({ status: "ok" });
   articleApi.status.mockResolvedValue({
     generationEnabled: false,
@@ -67,6 +79,13 @@ beforeEach(() => {
   articleApi.session.mockResolvedValue({ user: null, csrfToken: null });
   articleApi.listConversations.mockResolvedValue({ conversations: [] });
   articleApi.listArticles.mockResolvedValue({ articles: [] });
+  articleApi.getStage2Evidence.mockResolvedValue({ evidence: null, history: [], proposedClaims: [] });
+  articleApi.getStage3Outline.mockResolvedValue({ outline: null, history: [], supportingEvidence: [] });
+  articleApi.getStage4Draft.mockResolvedValue({ draft: null, history: [], inputs: null });
+  articleApi.getStage5Validation.mockResolvedValue({ report: null, history: [], decision: null });
+  articleApi.getResearchWorkflow.mockResolvedValue({ workflow: null });
+  articleApi.getStage1Research.mockResolvedValue({ research: null });
+  articleApi.decideStage5Validation.mockResolvedValue({ workflow: { currentStage: "REVISION", stages: [] } });
 });
 
 afterEach(() => {
@@ -86,7 +105,7 @@ function setAuthenticatedSession({
     generationEnabled,
     docxExportEnabled: false,
     generationMessage: generationEnabled
-      ? "AI generation is enabled."
+      ? "Cloudflare is configured. Token permissions, model access, quota, and availability are checked when a request runs."
       : oneShotGenerationTest?.available
         ? "Local one-shot test mode is available for the approved keyword only."
         : "AI generation is disabled until provider access is configured and verified.",
@@ -94,7 +113,31 @@ function setAuthenticatedSession({
   });
 }
 
+async function selectLegacyMode(user) {
+  await user.click(await screen.findByRole("button", { name: "Legacy / Quick Generate" }));
+  await waitFor(() => expect(screen.getByRole("button", { name: "Legacy / Quick Generate" }).getAttribute("aria-pressed")).toBe("true"));
+}
+
 describe("ArticleFlow chat interface", () => {
+  it("restores the saved Stage 5 report and records a hash-bound review decision", async () => {
+    setAuthenticatedSession({ generationEnabled: false });
+    const workflow = { id: "workflow-stage5-ui", currentStage: "VALIDATION", status: "ACTIVE", stages: [{ stage: "VALIDATION", status: "PENDING" }] };
+    window.localStorage.setItem("articleflow.researchWorkflowId", workflow.id);
+    articleApi.getResearchWorkflow.mockResolvedValue({ workflow });
+    articleApi.getStage5Validation.mockResolvedValue({
+      report: { version: 2, draftVersion: 4, draftHash: "a".repeat(64), reportHash: "b".repeat(64), report: { overall: "NEEDS_REVISION", summary: { passed: 4, failed: 1, unverified: 3 }, checks: [{ requirement: "Citation support", status: "UNVERIFIED", explanation: "Human review required.", evidence: { sourceCount: 1 }, recommendedCorrection: "Check the source." }] } },
+      history: [], decision: null,
+    });
+    const user = userEvent.setup();
+    render(<App />);
+    expect(await screen.findByRole("heading", { name: "Stage 5 — Article Quality, SEO & Editorial Validation" })).toBeTruthy();
+    expect(await screen.findByText("Human review required.")).toBeTruthy();
+    expect(screen.getByText(/4 Passed · 1 Failed · 3 Unverified/)).toBeTruthy();
+    await user.click(screen.getByRole("button", { name: "Record Review & Continue to Revision" }));
+    await waitFor(() => expect(articleApi.decideStage5Validation).toHaveBeenCalledWith(workflow.id, 2, "b".repeat(64), "csrf-test-token"));
+    expect(await screen.findByText(/Workflow advanced to REVISION/)).toBeTruthy();
+  });
+
   it("renders the login view and accurate disabled-generation status", async () => {
     render(<App />);
     expect(await screen.findByText("Service online")).toBeTruthy();
@@ -106,6 +149,49 @@ describe("ArticleFlow chat interface", () => {
     expect(screen.getByRole("button", { name: "Submit keyword" }).disabled).toBe(true);
   });
 
+  it("starts in the seven-stage workflow and advances to Evidence only after Stage 1 approval", async () => {
+    setAuthenticatedSession({ generationEnabled: false });
+    const user = userEvent.setup();
+    const stage1Workflow = { id: "workflow-stage1-ui", currentStage: "RESEARCH", status: "RUNNING", stages: [{ stage: "RESEARCH", status: "RUNNING" }] };
+    const approvalWorkflow = { ...stage1Workflow, currentStage: "RESEARCH_APPROVAL", stages: [{ stage: "RESEARCH", status: "COMPLETED" }, { stage: "RESEARCH_APPROVAL", status: "RUNNING" }] };
+    const evidenceWorkflow = { ...approvalWorkflow, currentStage: "EVIDENCE", stages: [{ stage: "RESEARCH", status: "COMPLETED" }, { stage: "RESEARCH_APPROVAL", status: "COMPLETED" }, { stage: "EVIDENCE", status: "PENDING" }] };
+    articleApi.createResearchWorkflow.mockResolvedValue({ workflow: stage1Workflow });
+    articleApi.generateStage1Research.mockResolvedValue({
+      workflow: approvalWorkflow,
+      research: { version: 1, contentSha256: "a".repeat(64), content: "Saved research from mocked AI." },
+    });
+    articleApi.reviseStage1Research.mockResolvedValue({
+      workflow: approvalWorkflow,
+      research: { version: 2, contentSha256: "b".repeat(64), content: "Revised saved research from mocked AI." },
+    });
+    articleApi.approveStage1Research.mockResolvedValue({ workflow: evidenceWorkflow });
+    render(<App />);
+    await screen.findByText("writer@example.org");
+
+    expect(screen.getByRole("button", { name: "Seven-stage workflow" }).getAttribute("aria-pressed")).toBe("true");
+    expect(screen.queryByRole("button", { name: "Submit keyword" })).toBeNull();
+    expect(screen.getAllByText("Not implemented").length).toBe(2);
+    await user.click(screen.getByText(/Add source material/));
+    await user.type(screen.getByRole("textbox", { name: "Required source material" }), "User provided background source text.");
+    await user.type(screen.getByRole("textbox", { name: "Enter an article keyword" }), "workflow topic");
+    await user.click(screen.getByRole("button", { name: "Generate Research" }));
+
+    expect(await screen.findByText("Research results · Version 1")).toBeTruthy();
+    expect(screen.getByText("Saved research from mocked AI.")).toBeTruthy();
+    expect(articleApi.createResearchWorkflow).toHaveBeenCalledWith("workflow topic", expect.any(String), "csrf-test-token");
+    expect(articleApi.generateStage1Research).toHaveBeenCalledTimes(1);
+
+    await user.type(screen.getByLabelText("Revision instructions"), "Clarify the scope.");
+    await user.click(screen.getByRole("button", { name: "Request Revision" }));
+    expect(await screen.findByText("Research results · Version 2")).toBeTruthy();
+    expect(screen.getByText("Revised saved research from mocked AI.")).toBeTruthy();
+
+    await user.click(screen.getByRole("button", { name: "Approve & Continue" }));
+    expect(await screen.findByRole("region", { name: "Stage 2 Evidence Review" })).toBeTruthy();
+    expect(articleApi.approveStage1Research).toHaveBeenCalledWith("workflow-stage1-ui", 2, "b".repeat(64), "csrf-test-token");
+    expect(screen.queryByRole("button", { name: "Generate Research" })).toBeNull();
+  });
+
   it("shows loading and provider errors without fabricating an assistant article", async () => {
     setAuthenticatedSession();
     const user = userEvent.setup();
@@ -115,6 +201,7 @@ describe("ArticleFlow chat interface", () => {
     }));
     render(<App />);
     await screen.findByText("writer@example.org");
+    await selectLegacyMode(user);
 
     await user.type(
       screen.getByRole("textbox", { name: "Enter an article keyword" }),
@@ -122,7 +209,7 @@ describe("ArticleFlow chat interface", () => {
     );
     await user.click(screen.getByRole("button", { name: "Submit keyword" }));
 
-    expect(screen.getByText("Connecting securely to article generation…")).toBeTruthy();
+    expect(await screen.findByText("Connecting securely to article generation…")).toBeTruthy();
     rejectGeneration(new Error("The provider is unavailable."));
     expect((await screen.findByRole("alert")).textContent).toMatch(/provider is unavailable/);
     expect(screen.queryByText("ArticleFlow", { exact: true })).toBeNull();
@@ -189,9 +276,12 @@ describe("ArticleFlow chat interface", () => {
     const user = userEvent.setup();
     render(<App />);
     await screen.findByText("writer@example.org");
+    await selectLegacyMode(user);
 
     expect(screen.getByText("LOCAL TEST MODE — one approved article attempt.")).toBeTruthy();
-    expect(screen.getByText(/only “Legal Intake Software Implementation” is allowed/i)).toBeTruthy();
+    expect(document.querySelector('.composer-note[role="status"]').textContent).toBe(
+      "LOCAL TEST MODE — one approved article attempt. Only “Legal Intake Software Implementation” is allowed. The result is a draft for human review.",
+    );
     const keywordInput = screen.getByRole("textbox", { name: "Enter an article keyword" });
     const generateButton = screen.getByRole("button", { name: "Generate approved test article" });
     expect(keywordInput.disabled).toBe(false);
@@ -270,6 +360,7 @@ describe("ArticleFlow chat interface", () => {
     const user = userEvent.setup();
     render(<App />);
     await screen.findByText("writer@example.org");
+    await selectLegacyMode(user);
     const keywordInput = screen.getByRole("textbox", { name: "Enter an article keyword" });
     await user.type(keywordInput, "Legal Intake Software Implementation");
     await user.click(screen.getByRole("button", { name: "Generate approved test article" }));
@@ -337,6 +428,7 @@ describe("ArticleFlow chat interface", () => {
     });
     render(<App />);
     await screen.findByText("writer@example.org");
+    await selectLegacyMode(user);
 
     await user.type(
       screen.getByRole("textbox", { name: "Enter an article keyword" }),
@@ -386,6 +478,7 @@ describe("ArticleFlow chat interface", () => {
     const user = userEvent.setup();
     render(<App />);
     await screen.findByText("writer@example.org");
+    await selectLegacyMode(user);
     const history = screen.getByRole("navigation", { name: "Article history" });
     await user.click(within(history).getByRole("button", { name: /Onit Matter Module/i }));
 
@@ -486,6 +579,7 @@ describe("ArticleFlow chat interface", () => {
     );
     render(<App />);
     await screen.findByText("writer@example.org");
+    await selectLegacyMode(user);
 
     await user.type(
       screen.getByRole("textbox", { name: "Enter an article keyword" }),
@@ -516,6 +610,8 @@ describe("ArticleFlow chat interface", () => {
       validationReport: { valid: true, summary: {}, checks: [] },
     });
     const firstRender = render(<App />);
+    await screen.findByText("writer@example.org");
+    await selectLegacyMode(user);
     await user.type(
       screen.getByRole("textbox", { name: "Enter an article keyword" }),
       "refresh boundary test",

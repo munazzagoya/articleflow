@@ -12,6 +12,9 @@ import {
   transitionArticleWorkflowStage,
 } from "../src/services/articleWorkflowService.js";
 import { createCsrfToken } from "../src/services/authService.js";
+import { generateStage1Research } from "../src/services/articleStage1GenerationService.js";
+import { getLatestStage1Research } from "../src/services/articleWorkflowResearchService.js";
+import { recoverStage1Research } from "../src/services/articleStage1RecoveryService.js";
 
 const ownerId = "workflow-owner";
 const foreignOwnerId = "another-workflow-owner";
@@ -27,11 +30,20 @@ function createWorkflowClient() {
     runs: [],
     stages: [],
     approvals: [],
+    artifacts: [],
     runSequence: 0,
     stageSequence: 0,
   };
   const withRelations = (run) => run && ({
     ...run,
+    workflow: {
+      aiProvider: {
+        enabled: true,
+        identifier: "cloudflare-workers-ai",
+        modelConfigurationMetadata: { modelId: "@cf/meta/test-model" },
+      },
+      generationLimits: { maxOutputTokens: 2048, timeoutMs: 10000 },
+    },
     stages: state.stages.filter((stage) => stage.workflowRunId === run.id),
     researchApprovals: state.approvals.filter(
       (approval) => approval.workflowRunId === run.id,
@@ -42,6 +54,7 @@ function createWorkflowClient() {
     $transaction: async (operation) => operation(client),
     applicationSettings: {
       findUnique: async () => ({
+        defaultModel: "@cf/meta/test-model",
         activePrompt: {
           currentActiveVersion: { id: "immutable-prompt-version-7" },
         },
@@ -152,6 +165,21 @@ function createWorkflowClient() {
         return approval;
       },
     },
+    articleWorkflowResearchArtifact: {
+      findFirst: async ({ where, orderBy }) => {
+        const matches = state.artifacts.filter((artifact) => artifact.workflowRunId === where.workflowRunId);
+        const descending = orderBy?.version === "desc" || orderBy?.version?.desc;
+        return matches.sort((a, b) => descending ? b.version - a.version : a.version - b.version)[0] ?? null;
+      },
+      create: async ({ data }) => {
+        const artifact = { id: `artifact-${state.artifacts.length + 1}`, ...data, createdAt: new Date() };
+        state.artifacts.push(artifact);
+        return artifact;
+      },
+    },
+    prompt: {
+      findFirst: async () => ({ versions: [{ originalInstructions: "Use only the submitted source material." }] }),
+    },
   };
   return client;
 }
@@ -165,6 +193,11 @@ async function createRun(client, overrides = {}) {
 }
 
 async function completeResearch(client, id = "workflow-1") {
+  client.state.artifacts.push({
+    workflowRunId: id,
+    version: 3,
+    contentSha256: researchHash,
+  });
   await transitionArticleWorkflowStage(
     { id, stage: "RESEARCH", action: "start" },
     { client, ownerId },
@@ -229,6 +262,11 @@ test("stage transitions are ordered, checkpointed and resumable without repeatin
   const resumed = await resumeArticleWorkflowRun(workflow.id, { client, ownerId });
   assert.equal(resumed.stages[0].status, "RUNNING");
   assert.equal(client.state.stages.filter(({ stage }) => stage === "RESEARCH").length, 1);
+  client.state.artifacts.push({
+    workflowRunId: workflow.id,
+    version: 3,
+    contentSha256: researchHash,
+  });
 
   const completed = await transitionArticleWorkflowStage(
     {
@@ -294,6 +332,47 @@ test("workflow transitions reject out-of-order work and unsafe checkpoint payloa
   );
 });
 
+test("evidence stage cannot be started or completed through the generic transition endpoint", async () => {
+  await assert.rejects(
+    transitionArticleWorkflowStage({ id: "run", stage: "EVIDENCE", action: "start" }, { ownerId }),
+    (error) => error.code === "EVIDENCE_APPROVAL_REQUIRED",
+  );
+  await assert.rejects(
+    transitionArticleWorkflowStage({
+      id: "run", stage: "EVIDENCE", action: "complete", outputVersion: 1,
+      artifactHash: "a".repeat(64), checkpointMetadata: {},
+    }, { ownerId }),
+    (error) => error.code === "EVIDENCE_APPROVAL_REQUIRED",
+  );
+});
+
+test("outline stage cannot be started or completed through the generic transition endpoint", async () => {
+  for (const action of ["start", "complete"]) {
+    await assert.rejects(transitionArticleWorkflowStage({
+      id: "run", stage: "OUTLINE", action, outputVersion: 1,
+      artifactHash: "a".repeat(64), checkpointMetadata: {},
+    }, { ownerId }), (error) => error.code === "OUTLINE_APPROVAL_REQUIRED");
+  }
+});
+
+test("draft completion cannot bypass hash-bound Stage 4 approval", async () => {
+  await assert.rejects(transitionArticleWorkflowStage({
+    id: "run", stage: "DRAFT", action: "complete", outputVersion: 1,
+    artifactHash: "a".repeat(64), checkpointMetadata: {},
+  }, { ownerId }), (error) => error.code === "DRAFT_APPROVAL_REQUIRED");
+});
+
+test("validation completion cannot bypass the latest hash-bound report decision", async () => {
+  for (const action of ["start", "complete", "fail"]) await assert.rejects(transitionArticleWorkflowStage({
+    id: "run", stage: "VALIDATION", action, outputVersion: 1,
+    artifactHash: "a".repeat(64), checkpointMetadata: {},
+  }, { ownerId }), (error) => error.code === "VALIDATION_DECISION_REQUIRED");
+});
+
+test("unimplemented Stage 6 cannot be started through a generic stage transition", async () => {
+  await assert.rejects(transitionArticleWorkflowStage({ id: "run", stage: "REVISION", action: "start" }, { ownerId }), { code: "REVISION_STAGE_UNAVAILABLE" });
+});
+
 test("research approval is owner-scoped, idempotent and bound to the exact completed research hash", async () => {
   const client = createWorkflowClient();
   const { workflow } = await createRun(client);
@@ -346,6 +425,110 @@ test("research approval is owner-scoped, idempotent and bound to the exact compl
   );
   assert.equal(repeated.researchApprovals.length, 1);
   assert.equal(repeated.currentStage, "EVIDENCE");
+});
+
+test("mocked Stage 1 persists, retrieves, revises with a new hash, and approves only the latest version", async () => {
+  const client = createWorkflowClient();
+  const { workflow: run } = await createRun(client, { idempotencyKey: "stage1-mocked-flow" });
+  const mockOutputs = [
+    "Research v1: sourced facts from supplied notes.",
+    "Research v2: corrected facts and expanded scope.",
+  ];
+  let providerCalls = 0;
+  const providerFactory = () => ({
+    generate: async ({ contents }) => {
+      providerCalls += 1;
+      if (providerCalls === 2) assert.match(contents, /Correct the dates/);
+      return { text: mockOutputs[providerCalls - 1], finishReason: "STOP" };
+    },
+  });
+
+  const generated = await generateStage1Research({
+    workflowRunId: run.id,
+    ownerId,
+    sourceText: "Verified source notes for the topic.",
+    client,
+    providerFactory,
+    workflowEnabled: true,
+  });
+  assert.equal(generated.research.version, 1);
+  assert.equal(generated.workflow.currentStage, "RESEARCH_APPROVAL");
+  const saved = await getLatestStage1Research({ workflowRunId: run.id, ownerId }, { client });
+  assert.equal(saved.content, mockOutputs[0]);
+  assert.equal(saved.contentSha256, generated.research.contentSha256);
+
+  const revised = await generateStage1Research({
+    workflowRunId: run.id,
+    ownerId,
+    revision: true,
+    revisionInstruction: "Correct the dates and expand scope.",
+    client,
+    providerFactory,
+    workflowEnabled: true,
+  });
+  assert.equal(revised.research.version, 2);
+  assert.notEqual(revised.research.contentSha256, generated.research.contentSha256);
+  assert.deepEqual(client.state.artifacts.map(({ version, content }) => ({ version, content })), [
+    { version: 1, content: mockOutputs[0] },
+    { version: 2, content: mockOutputs[1] },
+  ]);
+  assert.equal((await getLatestStage1Research({ workflowRunId: run.id, ownerId }, { client })).content, mockOutputs[1]);
+
+  const approved = await approveArticleWorkflowResearch({
+    id: run.id,
+    researchVersion: revised.research.version,
+    researchHash: revised.research.contentSha256,
+  }, { client, ownerId });
+  assert.equal(approved.currentStage, "EVIDENCE");
+  assert.equal(approved.researchApprovals[0].researchVersion, 2);
+  assert.equal(providerCalls, 2);
+});
+
+test("failed and duplicate Stage 1 requests safely release or retain the generation lock", async () => {
+  const client = createWorkflowClient();
+  const { workflow } = await createRun(client, { idempotencyKey: "stage1-lock-test" });
+  const base = {
+    workflowRunId: workflow.id,
+    ownerId,
+    sourceText: "Source notes for the article.",
+    client,
+    workflowEnabled: true,
+  };
+  await assert.rejects(generateStage1Research({
+    ...base,
+    providerFactory: () => ({ generate: async () => { throw new Error("mock provider failure"); } }),
+  }));
+  assert.equal(client.state.stages.find(({ stage }) => stage === "RESEARCH").status, "PENDING");
+
+  let providerStarted;
+  const started = new Promise((resolve) => { providerStarted = resolve; });
+  let releaseProvider;
+  const providerGate = new Promise((resolve) => { releaseProvider = resolve; });
+  let calls = 0;
+  const providerFactory = () => ({ generate: async () => {
+    calls += 1;
+    providerStarted();
+    await providerGate;
+    return { text: "Mock research after lock test.", finishReason: "STOP" };
+  } });
+  const first = generateStage1Research({ ...base, providerFactory });
+  await started;
+  await assert.rejects(generateStage1Research({ ...base, providerFactory }), /already running|not ready/i);
+  releaseProvider();
+  await first;
+  assert.equal(calls, 1);
+});
+
+test("confirmed recovery unlocks interrupted generation without an artifact for a safe retry", async () => {
+  const client = createWorkflowClient();
+  const { workflow } = await createRun(client, { idempotencyKey: "stage1-recovery-test" });
+  await transitionArticleWorkflowStage({ id: workflow.id, stage: "RESEARCH", action: "start" }, { client, ownerId });
+  await assert.rejects(recoverStage1Research({ workflowRunId: workflow.id, ownerId, client }), /confirm/i);
+  const recovered = await recoverStage1Research({
+    workflowRunId: workflow.id, ownerId, generationStopped: true, client,
+  });
+  assert.equal(recovered.status, "RETRY_ALLOWED");
+  assert.equal(recovered.workflow.stages.find(({ stage }) => stage === "RESEARCH").status, "PENDING");
 });
 
 test("workflow reads and resume are restricted to the owning user", async () => {
@@ -437,6 +620,8 @@ test("workflow routes require a session, trusted origin, CSRF proof, and the dis
     body: JSON.stringify({ keyword: "Unauthenticated" }),
   });
   assert.equal(unauthenticated.status, 401);
+  const unauthenticatedValidation = await fetch(`${unauthenticatedBaseUrl}/workflows/not-owned/validation`);
+  assert.equal(unauthenticatedValidation.status, 401, "Stage 5 report reads require an authenticated session");
 
   const csrfApp = express();
   csrfApp.use(express.json());
@@ -468,4 +653,73 @@ test("workflow routes require a session, trusted origin, CSRF proof, and the dis
   });
   assert.equal(protectedRequest.status, 403);
   assert.equal((await protectedRequest.json()).error.code, "CSRF_VALIDATION_FAILED");
+  const protectedValidation = await fetch(`${csrfBaseUrl}/workflows/not-owned/validation/run`, {
+    method: "POST",
+    headers: requestHeaders({ csrf: false, "idempotency-key": "validation-route-test-123" }),
+    body: JSON.stringify({}),
+  });
+  assert.equal(protectedValidation.status, 403, "Stage 5 report creation requires CSRF proof");
+});
+
+test("mocked workflow HTTP API completes create, generate, retrieve, revise, and approval responses", async (context) => {
+  const client = createWorkflowClient();
+  let generation = 0;
+  const app = express();
+  app.use(express.json());
+  app.use("/api", (request, _response, next) => {
+    request.user = { id: ownerId, role: "USER" };
+    request.authSessionToken = testSessionToken;
+    next();
+  });
+  app.use("/api", createArticleWorkflowRouter({
+    enabled: true,
+    workflowEnabled: true,
+    client,
+    providerFactory: () => ({ generate: async () => ({
+      text: `HTTP mocked research v${++generation}`,
+      finishReason: "STOP",
+    }) }),
+    sessionSecret: testSessionSecret,
+    allowedOrigins: [testOrigin],
+  }));
+  const baseUrl = await listen(app, context);
+  const created = await fetch(`${baseUrl}/workflows`, {
+    method: "POST",
+    headers: { ...requestHeaders(), "idempotency-key": "http-stage1-test" },
+    body: JSON.stringify({ keyword: "HTTP workflow topic" }),
+  });
+  assert.equal(created.status, 201);
+  const { workflow } = await created.json();
+
+  const generatedResponse = await fetch(`${baseUrl}/workflows/${workflow.id}/research/generate`, {
+    method: "POST",
+    headers: requestHeaders(),
+    body: JSON.stringify({ sourceText: "HTTP integration source notes" }),
+  });
+  assert.equal(generatedResponse.status, 200);
+  const generated = await generatedResponse.json();
+  assert.equal(generated.research.version, 1);
+  assert.equal(generated.workflow.currentStage, "RESEARCH_APPROVAL");
+
+  const retrievedResponse = await fetch(`${baseUrl}/workflows/${workflow.id}/research`);
+  const retrieved = await retrievedResponse.json();
+  assert.equal(retrieved.research.content, generated.research.content);
+
+  const revisionResponse = await fetch(`${baseUrl}/workflows/${workflow.id}/research/revise`, {
+    method: "POST",
+    headers: requestHeaders(),
+    body: JSON.stringify({ revisionInstruction: "Add the requested detail." }),
+  });
+  assert.equal(revisionResponse.status, 200);
+  const revised = await revisionResponse.json();
+  assert.equal(revised.research.version, 2);
+  assert.notEqual(revised.research.contentSha256, generated.research.contentSha256);
+
+  const approvalResponse = await fetch(`${baseUrl}/workflows/${workflow.id}/research-approval`, {
+    method: "POST",
+    headers: requestHeaders(),
+    body: JSON.stringify({ researchVersion: revised.research.version, researchHash: revised.research.contentSha256 }),
+  });
+  assert.equal(approvalResponse.status, 200);
+  assert.equal((await approvalResponse.json()).workflow.currentStage, "EVIDENCE");
 });

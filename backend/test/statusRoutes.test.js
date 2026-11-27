@@ -71,7 +71,7 @@ test("status recognizes configured Cloudflare credentials without exposing them"
 
   assert.equal(response.status, 200);
   assert.equal(body.generationEnabled, true);
-  assert.equal(body.generationMessage, "AI generation is enabled.");
+  assert.equal(body.generationMessage, "Cloudflare is configured. Token permissions, model access, quota, and availability are checked when a request runs.");
   assert.doesNotMatch(bodyText, /private-test-account|private-test-token/);
 });
 

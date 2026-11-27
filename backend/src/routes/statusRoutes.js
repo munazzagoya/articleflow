@@ -106,7 +106,7 @@ export function createStatusRouter({
       docxExportEnabled,
       ...(oneShotGenerationTest ? { oneShotGenerationTest } : {}),
       generationMessage: generationAvailable
-        ? "AI generation is enabled."
+        ? "Cloudflare is configured. Token permissions, model access, quota, and availability are checked when a request runs."
         : oneShotGenerationTest?.available
           ? "Local one-shot test mode is available for the approved keyword only."
           : "AI generation is disabled until provider access is configured and verified.",

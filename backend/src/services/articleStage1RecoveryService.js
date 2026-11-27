@@ -9,6 +9,7 @@ export async function recoverStage1Research({
   workflowRunId,
   ownerId,
   generationStopped = false,
+  client = prisma,
 }) {
   if (
     typeof workflowRunId !== "string" ||
@@ -19,15 +20,13 @@ export async function recoverStage1Research({
     throw new Error("Valid workflow and owner are required.");
   }
 
-  const workflow = await prisma.articleWorkflowRun.findFirst({
+  const workflow = await client.articleWorkflowRun.findFirst({
     where: {
       id: workflowRunId,
       ownerId,
     },
     include: {
-      stages: {
-        where: { stage: "RESEARCH" },
-      },
+      stages: { where: { stage: { in: ["RESEARCH", "RESEARCH_APPROVAL"] } } },
     },
   });
 
@@ -37,18 +36,31 @@ export async function recoverStage1Research({
 
   if (
     workflow.status === "ACTIVE" &&
-    workflow.currentStage === "RESEARCH_APPROVAL"
+    workflow.currentStage === "RESEARCH_APPROVAL" &&
+    workflow.stages.find(({ stage }) => stage === "RESEARCH_APPROVAL")?.status === "RUNNING"
   ) {
+    if (generationStopped !== true) {
+      throw new Error("Recovery blocked: first confirm that the original AI generation process has stopped.");
+    }
+    const unlocked = await client.articleWorkflowStage.updateMany({
+      where: { workflowRunId, stage: "RESEARCH_APPROVAL", status: "RUNNING" },
+      data: { status: "PENDING", startedAt: null },
+    });
+    if (unlocked.count !== 1) throw new Error("Research revision recovery conflicted with another request.");
     return {
       status: "AWAITING_APPROVAL",
-      workflow,
+      workflow: await client.articleWorkflowRun.findFirst({
+        where: { id: workflowRunId, ownerId },
+        include: { stages: true, researchApprovals: true },
+      }),
     };
   }
 
+  const researchStage = workflow.stages.find(({ stage }) => stage === "RESEARCH");
   if (
     workflow.status !== "ACTIVE" ||
     workflow.currentStage !== "RESEARCH" ||
-    workflow.stages[0]?.status !== "RUNNING"
+    !["RUNNING", "PENDING"].includes(researchStage?.status)
   ) {
     throw new Error(
       "Workflow is not eligible for research recovery."
@@ -61,7 +73,7 @@ export async function recoverStage1Research({
     );
   }
 
-  const saved = await prisma.articleWorkflowResearchArtifact.findFirst({
+  const saved = await client.articleWorkflowResearchArtifact.findFirst({
     where: { workflowRunId },
     orderBy: { version: "desc" },
     select: {
@@ -71,8 +83,26 @@ export async function recoverStage1Research({
   });
 
   if (!saved) {
-    throw new Error(
-      "No saved research exists. This workflow requires manual investigation."
+    if (researchStage.status === "RUNNING") {
+      const released = await client.articleWorkflowStage.updateMany({
+        where: { workflowRunId, stage: "RESEARCH", status: "RUNNING" },
+        data: { status: "PENDING", startedAt: null },
+      });
+      if (released.count !== 1) throw new Error("Research recovery conflicted with another request.");
+    }
+    return {
+      status: "RETRY_ALLOWED",
+      workflow: await client.articleWorkflowRun.findFirst({
+        where: { id: workflowRunId, ownerId },
+        include: { stages: true, researchApprovals: true },
+      }),
+    };
+  }
+
+  if (researchStage.status === "PENDING") {
+    await transitionArticleWorkflowStage(
+      { id: workflowRunId, stage: "RESEARCH", action: "start" },
+      { client, ownerId },
     );
   }
 
@@ -86,7 +116,7 @@ export async function recoverStage1Research({
       checkpointMetadata: {},
     },
     {
-      client: prisma,
+      client,
       ownerId,
     },
   );
